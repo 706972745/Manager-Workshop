@@ -63,6 +63,7 @@ def patch_manifest(root: Path, mutate) -> None:
 
 
 CASES: list[tuple[str, str, callable]] = []
+PASS_CASES: list[tuple[str, callable]] = []
 
 
 def case(name: str, expect: str):
@@ -71,6 +72,35 @@ def case(name: str, expect: str):
         CASES.append((name, expect, fn))
         return fn
     return deco
+
+
+def pass_case(name: str):
+    """注册一个「必须放行」的正例。
+
+    放宽规则时必须配一条：以前被白名单拒掉的类型，现在要是还拒，就说明改漏了
+    （只改常量、忘了改判定分支，是这类改动最常见的事故）。
+    """
+    def deco(fn):
+        PASS_CASES.append((name, fn))
+        return fn
+    return deco
+
+
+@pass_case("随包二进制 / 数据 / 无后缀（.pyd .zip .db .pyc .bat）")
+def _(root: Path) -> None:
+    payloads = {
+        "lib/native.pyd": b"MZ fake pyd",
+        "data/faces.zip": b"PK\x03\x04 fake zip",
+        "data/index.db": b"SQLite format 3\x00",
+        "cache/mod.pyc": b"\x6f\x0d\x0d\x0a",
+        "assets/blob": b"no extension at all",
+        "tools/run.bat": b"@echo off\n",
+    }
+    for rel, body in payloads.items():
+        p = root / PLUGIN_DIR / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(body)
+    patch_manifest(root, lambda m: m["files"].extend({"path": p} for p in payloads))
 
 
 @case("篡改文件内容但没更新 sha256", "sha256 与清单不符")
@@ -112,12 +142,18 @@ def _(root: Path) -> None:
     (root / PLUGIN_DIR / "hidden.py").write_text("print('payload')\n", encoding="utf-8")
 
 
-@case("脚本宿主类型（.bat）", "不在白名单里")
+@case("快捷方式类型（.lnk）", "不能随包上传")
 def _(root: Path) -> None:
-    # .exe / .dll 自 2026-11-25 起已放开（原生插件），但 bat/cmd/ps1/sh/vbs
-    # 仍然拒收 —— 它们只会被别的文件加载，用户点开的其实是「看不见的脚本」。
-    (root / PLUGIN_DIR / "dropper.bat").write_bytes(b"@echo off\n")
-    patch_manifest(root, lambda m: m["files"].append({"path": "dropper.bat"}))
+    # 2026-11-30 起后缀从白名单改成拒绝名单：.bat / .pyd / .zip / .db 等一律放行（见 PASS_CASES），
+    # 只剩「插件目录里没正当用途、双击即执行或改系统」的六类被拒，.lnk 是其中之一。
+    (root / PLUGIN_DIR / "dropper.lnk").write_bytes(b"L\x00\x00\x00")
+    patch_manifest(root, lambda m: m["files"].append({"path": "dropper.lnk"}))
+
+
+@case("安装器类型（.msi）", "不能随包上传")
+def _(root: Path) -> None:
+    (root / PLUGIN_DIR / "installer.msi").write_bytes(b"\xd0\xcf\x11\xe0")
+    patch_manifest(root, lambda m: m["files"].append({"path": "installer.msi"}))
 
 
 @case("目录名与 id__author 不一致", "目录名必须等于")
@@ -266,6 +302,17 @@ def main() -> int:
             else:
                 print(f"ok  反例：{name}")
 
+    # ── 放宽规则的正例（这些类型必须放行）──
+    for name, mutate in PASS_CASES:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = copy_repo(Path(tmp) / "repo")
+            mutate(root)
+            code, _out, err = run(root)
+            if code != 0:
+                failures.append(f"正例「{name}」被拦住了（退出码 {code}）：\n{err}")
+            else:
+                print(f"ok  正例：{name}")
+
     # ── 作者归属（要 git 历史，单独建仓）──
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "repo"
@@ -340,7 +387,7 @@ def main() -> int:
             print(f"  - {f}", file=sys.stderr)
         return 1
     print(
-        f"\n自测全部通过：1 个正例 + {len(CASES)} 个反例 + {len(author_cases())} 个归属用例"
+        f"\n自测全部通过：{1 + len(PASS_CASES)} 个正例 + {len(CASES)} 个反例 + {len(author_cases())} 个归属用例"
         f" + {aggregate_ok} 个聚合用例"
     )
     return 0

@@ -77,29 +77,32 @@ PERMS = {
     "read:apps",
 }
 
-# 允许随包分发的文件类型：程序 / 清单 / 文档 / 面板资源。
+# 随包文件的类型规则：**拒绝名单**（2026-11-30 起；此前是逐个后缀的白名单）。
 #
-# 2026-11-25 起**接收 .exe / .dll**（原规则是「只收脚本插件」）：
-# 主程序本身早就支持 `runtime: "exe"` 的插件（`command_for` 直接起进程、stdio 走同一套
-# 文本协议），只是 registry 一直把这条路堵着，导致原生语言写的插件只能私下发 zip。
-# 放开后**不区分官方**：任何人都能提交 `.exe`，前提是清单里必须显式声明 entry、files 逐条登记，
-# 审核就靠这份声明（目录里藏未登记的文件，第 9 条照旧拒）。
-# 仍然拒收脚本宿主（bat/cmd/ps1/sh/vbs）与动态库以外的嵌入式格式：
-# 那些只会被别的文件加载，允许了用户点开的其实是「看不见的脚本」，审核无从下手。
-# 提交 .exe 的插件请在 detail 里写清可执行文件的作用，方便 AI 审核判断。
-ALLOWED_EXT = {
-    ".py", ".js", ".mjs", ".cjs", ".ts",
-    ".json", ".jsonc", ".yaml", ".yml", ".toml", ".ini", ".cfg",
-    ".md", ".txt", ".csv", ".tsv",
-    ".html", ".htm", ".css", ".svg",
-    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico",
-    ".woff", ".woff2", ".ttf", ".otf",
-    # 原生插件（runtime = "exe"）：主程序直接起进程，与 .py / .js 插件走同一套 stdio 协议
-    ".exe", ".dll",
+# 为什么改：主程序插件系统对插件目录里的文件类型**没有任何限制** —— 它只读 plugin.json，
+# 入口由清单决定（`interpreter_kind`：py→python、js/mjs/cjs→node、其余→exe），别的文件
+# 想放什么放什么。但 registry 的白名单一直在追着用户跑：Python 插件带 `.pyd`、原生插件带
+# `.zip`/`.dll`、带本地数据的带 `.db`/`.sqlite`、跑过一次就多出 `.pyc` —— 一样样都被挡在
+# 「类型不在白名单里」。结果就是「本机能跑的插件，传不进插件中心」，与「降低写插件的门槛」
+# 完全相反。2026-11-25 放开 .exe/.dll 时理由已经成立过一遍：既然 `.exe` 都收，再拿
+# 「怕带可执行文件」去拒数据文件，只剩误伤。
+#
+# 所以改成「几乎全放开」：任意后缀（含无后缀）都能随包，只拒下面这六类 —— 它们在插件
+# 目录里**没有正当用途**，且双击即执行或直接改系统配置，审核也没法从文件本身看出行为。
+# 真正的兜底不是后缀，而是：files 逐条登记（第 9 条拒未登记文件）+ 维护者合并前的人工审核。
+# 提交带二进制的插件（.exe / .dll / .pyd / 打包数据）请在 detail 里写清它的作用。
+DENIED_EXT = {
+    ".lnk",  # 快捷方式：指向盘外任意目标，双击即执行
+    ".pif",  # DOS 快捷方式，同 .lnk
+    ".scr",  # 屏保，实质是可执行文件
+    ".com",  # DOS 可执行（且极易被误当成无关文件）
+    ".msi",  # 安装器：插件应当自包含，装系统不是插件该做的事
+    ".reg",  # 注册表脚本：双击即改本机配置
 }
 
-# 入口只认「宿主能直接执行」的后缀（与 `command_for` / `interpreter_kind` 对齐）：
-# .py / .js 走解释器，.exe 是原生插件（runtime 留空或写 "exe" 都行）。
+# 入口只认「宿主能直接执行」的后缀（与 `command_for` / `interpreter_kind` 严格对齐）：
+# .py 走 Python、.js/.mjs/.cjs 走 Node、.exe 是原生插件（任意语言编译产物，runtime 留空或写 "exe"）。
+# `.dll` 只能随包：主程序起的是进程，不能把动态库当入口。
 ENTRY_EXT = {".py", ".js", ".mjs", ".cjs", ".exe"}
 
 REQUIRED_KEYS = (
@@ -252,8 +255,8 @@ def validate_one(root: Path, pdir: Path, rep: Report) -> None:
             rep.err(where, f"{rel} 是符号链接，registry 不收")
             continue
         ext = target.suffix.lower()
-        if ext not in ALLOWED_EXT:
-            rep.err(where, f"{rel} 的类型 {ext or '(无后缀)'} 不在白名单里")
+        if ext in DENIED_EXT:
+            rep.err(where, f"{rel} 的类型 {ext} 不能随包上传（快捷方式 / 安装器 / 注册表脚本在插件目录里没有正当用途）")
         size = target.stat().st_size
         total += size
         if size > MAX_FILE_BYTES:
@@ -273,7 +276,7 @@ def validate_one(root: Path, pdir: Path, rep: Report) -> None:
         if entry not in listed:
             rep.err(where, f"entry「{entry}」没有登记在 files 里")
         if Path(entry).suffix.lower() not in ENTRY_EXT:
-            rep.err(where, f"entry「{entry}」后缀必须是 .py / .js / .exe（宿主按后缀决定用解释器还是直接执行）")
+            rep.err(where, f"entry「{entry}」后缀必须是 .py / .js / .mjs / .cjs / .exe（宿主按后缀决定用解释器还是直接执行）")
         if not (pdir / entry).is_file():
             rep.err(where, f"entry「{entry}」文件不存在")
 
