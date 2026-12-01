@@ -65,6 +65,7 @@ MAX_NAME = 25
 # 两边不同步的后果：这里放过的权限名运行时会被 sanitize_plugin_perms 丢掉，
 # 面板上写着「能改字体」实际签发出来没有 —— 用户看到的权限是假的。
 PERMS = {
+    # ── 字体与整理（1.9.x）──
     "read:fonts",
     "write:fonts",
     "read:snapshot",
@@ -75,6 +76,22 @@ PERMS = {
     "import",
     "write:apply",
     "read:apps",
+    # ── 2.5 起：字体库 / 回收站 / 在线库 / 设置 / 插件 / 运行时 / 更新 ──
+    "read:library",
+    "write:library",
+    "read:trash",
+    "write:trash",
+    "read:online",
+    "write:online",
+    "read:settings",
+    "write:settings",
+    "read:plugins",
+    "write:plugins",
+    "read:runtimes",
+    "write:runtimes",
+    "read:update",
+    "write:update",
+    "open:external",
 }
 
 # 随包文件的类型规则：**拒绝名单**（2026-11-30 起；此前是逐个后缀的白名单）。
