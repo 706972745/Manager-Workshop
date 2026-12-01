@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-01T08:53:40Z",
+  "generatedAt": "2026-12-01T08:54:58Z",
   "official": [
     {
       "id": "FM-FONT-SYNC",
@@ -259,7 +259,7 @@
         "note": "打包交给软件自己的 /export 接口；只有含系统字体那一支用标准库 zipfile 兜底。对话框走系统自带 PowerShell，不依赖 tkinter。"
       },
       "official": false,
-      "uploadedAt": "2026-12-01T08:53:01Z",
+      "uploadedAt": "2026-12-01T08:54:11Z",
       "files": [
         {
           "path": "README.md",
@@ -293,7 +293,7 @@
         },
         {
           "path": "plugin.json",
-          "sha256": "83929dd2b7b32d75a07daa84e6a71571566b28be51468543850beea029fa7069",
+          "sha256": "7926ef5cef12e8b5c19fd20405cdd06a88b2d97bdb7025c37ce619c91c3ee41b",
           "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-EXP-ZIP__helloooooseff/plugin.json",
           "size": 3245
         },
