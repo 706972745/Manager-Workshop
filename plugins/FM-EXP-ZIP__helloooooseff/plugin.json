@@ -1,0 +1,83 @@
+{
+  "interpreter": "python",
+  "hooks": [
+    "init",
+    "context-menu",
+    "settings"
+  ],
+  "menus": [
+    {
+      "title": "导出分组 / 快照为 ZIP…",
+      "on": "plugin"
+    },
+    {
+      "title": "导出设置…",
+      "on": "plugin"
+    },
+    {
+      "title": "打开上次导出目录",
+      "on": "plugin"
+    },
+    {
+      "title": "导出分组/快照族字体",
+      "on": "family"
+    }
+  ],
+  "settings": {
+    "title": "分组 / 快照导出 ZIP（原生导出）· 设置",
+    "hook": "settings"
+  },
+  "requirements": {
+    "runtime": "Python 3.10+（只依赖标准库）",
+    "system": [
+      "Windows PowerShell 5.1（WinForms 原生对话框）"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "note": "打包交给软件自己的 /export 接口；只有含系统字体那一支用标准库 zipfile 兜底。对话框走系统自带 PowerShell，不依赖 tkinter。"
+  },
+  "summary": "右键插件行 → 选分组/快照 → 选目录、决定要不要系统字体 → 每个来源一个文件夹、每个字族一个 ZIP，全部走软件自己的导出接口",
+  "id": "FM-EXP-ZIP",
+  "name": "分组 / 快照导出 ZIP（原生导出）",
+  "brief": "把指定的分组或快照里的字族，逐个打成 ZIP 放进「根目录 / 来源名 /」下，打包一律调用软件自己的导出接口（等同详情面板的「全部导出」）",
+  "detail": "在插件那一行右键（设置 → 插件 → 本插件）：导出分组 / 快照为 ZIP… —— 一个原生列表里同时列出所有分组和快照（前面标［分组］/［快照］），勾选任意几个，每个来源在根目录下各建一个文件夹，文件夹里每个字族一个 ZIP。打包走软件自己的 POST /export/folder（就是「全部导出」背后的那个接口），因此 ZIP 里的内容和软件里点「全部导出」完全一致；系统字体目录（C:\\Windows\\Fonts）不能走那个接口，所以勾了「包含系统字体」时改走 /export/fonts 复制文件再由插件用标准库 zipfile 打包，结果里会标注「插件打包」。快照是字面级记录，会按字重精确匹配只导出快照里那几条；一个都匹配不上时不静默缩水，按整族导出并在汇总里标注「字重未匹配」。单个字族失败只记一笔，不中断整批；同名 ZIP 已存在时自动加 (2)、(3)，绝不覆盖。字族右键还有「导出分组/快照族字体」，会先找出这个字族出现在哪些分组和快照里，多于一个时用原生单选列表让你挑；选中的是整个分组 / 快照，不是只导这一个族。",
+  "author": "helloooooseff",
+  "version": "0.1.1",
+  "entry": "main.py",
+  "apiLevel": 1,
+  "permissions": [
+    "read:fonts",
+    "read:curation",
+    "read:snapshot",
+    "export",
+    "open:external"
+  ],
+  "runtime": null,
+  "lang": "zh-CN",
+  "official": false,
+  "uploadedAt": "2026-12-01T08:53:01Z",
+  "files": [
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "__pycache__/ui.cpython-313.pyc"
+    },
+    {
+      "path": "config.json"
+    },
+    {
+      "path": "main.py"
+    },
+    {
+      "path": "panel.ps1"
+    },
+    {
+      "path": "plugin.json"
+    },
+    {
+      "path": "ui.py"
+    }
+  ]
+}
