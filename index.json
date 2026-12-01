@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-28T09:21:33Z",
+  "generatedAt": "2026-12-01T08:53:40Z",
   "official": [
     {
       "id": "FM-FONT-SYNC",
@@ -200,6 +200,112 @@
       ],
       "dir": "plugins/FM-ADOBE-FONT__helloooooseff",
       "size": 498250
+    },
+    {
+      "id": "FM-EXP-ZIP",
+      "name": "分组 / 快照导出 ZIP（原生导出）",
+      "brief": "把指定的分组或快照里的字族，逐个打成 ZIP 放进「根目录 / 来源名 /」下，打包一律调用软件自己的导出接口（等同详情面板的「全部导出」）",
+      "detail": "在插件那一行右键（设置 → 插件 → 本插件）：导出分组 / 快照为 ZIP… —— 一个原生列表里同时列出所有分组和快照（前面标［分组］/［快照］），勾选任意几个，每个来源在根目录下各建一个文件夹，文件夹里每个字族一个 ZIP。打包走软件自己的 POST /export/folder（就是「全部导出」背后的那个接口），因此 ZIP 里的内容和软件里点「全部导出」完全一致；系统字体目录（C:\\Windows\\Fonts）不能走那个接口，所以勾了「包含系统字体」时改走 /export/fonts 复制文件再由插件用标准库 zipfile 打包，结果里会标注「插件打包」。快照是字面级记录，会按字重精确匹配只导出快照里那几条；一个都匹配不上时不静默缩水，按整族导出并在汇总里标注「字重未匹配」。单个字族失败只记一笔，不中断整批；同名 ZIP 已存在时自动加 (2)、(3)，绝不覆盖。字族右键还有「导出分组/快照族字体」，会先找出这个字族出现在哪些分组和快照里，多于一个时用原生单选列表让你挑；选中的是整个分组 / 快照，不是只导这一个族。",
+      "author": "helloooooseff",
+      "version": "0.1.1",
+      "permissions": [
+        "read:fonts",
+        "read:curation",
+        "read:snapshot",
+        "export",
+        "open:external"
+      ],
+      "runtime": null,
+      "minAppVersion": null,
+      "lang": "zh-CN",
+      "entry": "main.py",
+      "apiLevel": 1,
+      "hooks": [
+        "init",
+        "context-menu",
+        "settings"
+      ],
+      "menus": [
+        {
+          "title": "导出分组 / 快照为 ZIP…",
+          "on": "plugin"
+        },
+        {
+          "title": "导出设置…",
+          "on": "plugin"
+        },
+        {
+          "title": "打开上次导出目录",
+          "on": "plugin"
+        },
+        {
+          "title": "导出分组/快照族字体",
+          "on": "family"
+        }
+      ],
+      "settings": {
+        "title": "分组 / 快照导出 ZIP（原生导出）· 设置",
+        "hook": "settings"
+      },
+      "summary": "右键插件行 → 选分组/快照 → 选目录、决定要不要系统字体 → 每个来源一个文件夹、每个字族一个 ZIP，全部走软件自己的导出接口",
+      "requirements": {
+        "runtime": "Python 3.10+（只依赖标准库）",
+        "system": [
+          "Windows PowerShell 5.1（WinForms 原生对话框）"
+        ],
+        "platforms": [
+          "Windows"
+        ],
+        "note": "打包交给软件自己的 /export 接口；只有含系统字体那一支用标准库 zipfile 兜底。对话框走系统自带 PowerShell，不依赖 tkinter。"
+      },
+      "official": false,
+      "uploadedAt": "2026-12-01T08:53:01Z",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "3bda01e38e0ce8037f24764d26da1e3c600cf6badde2b31e38fc3e5e79b4a6d9",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-EXP-ZIP__helloooooseff/README.md",
+          "size": 6408
+        },
+        {
+          "path": "__pycache__/ui.cpython-313.pyc",
+          "sha256": "c335a2562b28caca7314e59946cc4fa6c890ce17e5b78874a69aaf5207f6ad2c",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-EXP-ZIP__helloooooseff/__pycache__/ui.cpython-313.pyc",
+          "size": 18917
+        },
+        {
+          "path": "config.json",
+          "sha256": "33e9245c616d7536c2c3e2e6fd4fe01e38a130b1e8269df4c467b2bc04d5f45a",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-EXP-ZIP__helloooooseff/config.json",
+          "size": 144
+        },
+        {
+          "path": "main.py",
+          "sha256": "25b46252be5da9a6856ddf7715726c6a65f57df3f03046049ffd8d18929a94ce",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-EXP-ZIP__helloooooseff/main.py",
+          "size": 39998
+        },
+        {
+          "path": "panel.ps1",
+          "sha256": "a158e025d3d7b6b4e6533d5884627162fb1f37bf145c3f29411ed16df7815986",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-EXP-ZIP__helloooooseff/panel.ps1",
+          "size": 31176
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "83929dd2b7b32d75a07daa84e6a71571566b28be51468543850beea029fa7069",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-EXP-ZIP__helloooooseff/plugin.json",
+          "size": 3245
+        },
+        {
+          "path": "ui.py",
+          "sha256": "7c41bc9693dbb80f531d7a9f42cbc887af9d3bea3525b3ea1c18d6d70cb59108",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-EXP-ZIP__helloooooseff/ui.py",
+          "size": 12664
+        }
+      ],
+      "dir": "plugins/FM-EXP-ZIP__helloooooseff",
+      "size": 112552
     },
     {
       "id": "FM-FONT-COUNT",
