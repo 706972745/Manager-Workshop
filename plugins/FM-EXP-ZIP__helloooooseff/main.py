@@ -52,6 +52,13 @@ MENU_EXPORT = "导出分组 / 快照为 ZIP…"
 MENU_SETTINGS = "导出设置…"
 MENU_OPEN = "打开上次导出目录"
 MENU_FAMILY_GROUP = "导出分组/快照族字体"
+MENU_COLLECTION = "导出该分组为 ZIP…"
+MENU_SNAPSHOT = "导出该快照为 ZIP…"
+
+# 分组 / 快照右键菜单（on = collection / snapshot）。宿主各版本对上下文字段的命名未必一致，
+# 这里按常见写法逐个试，拿到哪个用哪个 —— 少一个字段就退回「列出全部来源让你勾」。
+COLLECTION_KEYS = ("collection", "collectionName", "collection_name", "group", "groupName", "group_name")
+SNAPSHOT_KEYS = ("snapshot", "snapshotName", "snapshot_name")
 
 FACE_LIMIT = 500          # /fonts 单页上限（够一个族用，多的自动翻页）
 FAIL_LINES_MAX = 20       # 失败清单在 MessageBox 里最多列这么多条
@@ -386,8 +393,8 @@ def match_style_faces(faces, styles):
 
 # --------------------------------------------------------------------------- 来源
 
-def source_label(source):
-    return f"［{source['kind']}］{source['name']} · {len(source['families'])} 族"
+def source_label(source, mark=""):
+    return f"［{source['kind']}］{source['name']} · {len(source['families'])} 族{mark}"
 
 
 def source_requests(source):
@@ -807,13 +814,17 @@ def open_path(path):
         return False
 
 
-def pick_sources(sources, preselect=None, subtitle="勾选要导出的来源，每个来源在根目录下建一个文件夹"):
+def pick_sources(sources, preselect=None, subtitle="勾选要导出的来源，每个来源在根目录下建一个文件夹",
+                 mark_ids=()):
     """原生多选列表：勾来源 + 改目录 + 决定要不要系统字体。取消返回 None。
 
     preselect 传**来源对象本身**而不是名字：分组和快照可以同名，按名字预勾会把同名的
     另一个也勾上（实测踩过：本想导 1 个分组，结果连带 159 族的同名快照一起导了）。
+
+    mark_ids 里的来源会在标签后面加「· 含此字族」（按 id(source) 认，同样为避开同名）。
     """
-    items = [{"text": source_label(source), "checked": source is preselect}
+    items = [{"text": source_label(source, " · 含此字族" if id(source) in mark_ids else ""),
+              "checked": source is preselect}
              for source in sources]
     picked = ui.pick(
         MENU_EXPORT,
@@ -842,6 +853,78 @@ def pick_sources(sources, preselect=None, subtitle="勾选要导出的来源，�
     return chosen, root, with_system
 
 
+def source_from_payload(payload):
+    """从 context-menu 的 payload 里摸出「用户右键的是哪个分组 / 快照」。
+
+    返回 (kind, name)；摸不到就返回 ("", "")，调用方退回通用流程。
+    宿主给上下文的方式可能有好几种（字符串、{name:...} 对象、kind+name 平铺），都试一遍。
+    """
+    if not isinstance(payload, dict):
+        return "", ""
+
+    def pick(keys, kind):
+        for key in keys:
+            value = payload.get(key)
+            if isinstance(value, str) and value.strip():
+                return kind, value.strip()
+            if isinstance(value, dict):
+                for sub in ("name", "title", "id"):
+                    inner = value.get(sub)
+                    if isinstance(inner, str) and inner.strip():
+                        return kind, inner.strip()
+        return "", ""
+
+    kind, name = pick(COLLECTION_KEYS, "分组")
+    if name:
+        return kind, name
+    kind, name = pick(SNAPSHOT_KEYS, "快照")
+    if name:
+        return kind, name
+
+    # 兜底形态：{ kind: "collection" | "snapshot", name: "…" }
+    # （宿主若改成 {source, name} 的形态，这里要补一个 payload.get("source")）
+    hint = str(payload.get("kind") or payload.get("target") or "").strip().lower()
+    plain = str(payload.get("name") or payload.get("title") or "").strip()
+    if plain and hint in ("collection", "group", "分组"):
+        return "分组", plain
+    if plain and hint in ("snapshot", "快照"):
+        return "快照", plain
+    return "", ""
+
+
+def _export_picked(picked):
+    """对话框结果 → 真导出 → 记上次目录 → 收尾提示。三个入口共用的尾巴。"""
+    if not picked:
+        return None
+    chosen, root, with_system = picked
+    summary = export_sources(chosen, root, with_system)
+    save_config({"lastExportRoot": root})
+    return finish_export(summary)
+
+
+def do_one_source(kind, name, family=""):
+    """分组 / 快照右键：直接把这个来源预勾上，进同一个导出对话框。"""
+    sources, error = load_sources()
+    if not sources:
+        ui.message(error or "没有可导出的分组或快照。", f"导出{kind}", "warning")
+        return None
+
+    target = next((s for s in sources if s["kind"] == kind and s["name"] == name), None)
+    if target is None:
+        # 名字对但类型不对（例如宿主只给了名字）：放宽一次，别让用户白点
+        target = next((s for s in sources if s["name"] == name), None)
+    if target is None:
+        ui.message(f"没找到{kind}「{name}」，可能已经被改名或删除，请刷新后再试。",
+                   f"导出{kind}", "warning")
+        return None
+
+    log(f"{kind}右键：{name}（{len(target['families'])} 族）")
+    subtitle = f"「{name}」已勾选，可以再勾上别的来源"
+    if family and family in target["families"]:
+        subtitle = f"「{name}」已勾选（当前字族 {family} 在里面）"
+    return _export_picked(pick_sources(sources, preselect=target, subtitle=subtitle))
+
+
 def do_export_all():
     sources, error = load_sources()
     if not sources:
@@ -853,16 +936,17 @@ def do_export_all():
     log(f"来源：分组 {sum(1 for s in sources if s['kind'] == '分组')} 个，"
         f"快照 {sum(1 for s in sources if s['kind'] == '快照')} 个")
     picked = pick_sources(sources)
-    if not picked:
-        return None
-    chosen, root, with_system = picked
-    summary = export_sources(chosen, root, with_system)
-    save_config({"lastExportRoot": root})
-    return finish_export(summary)
+    return _export_picked(picked)
 
 
 def do_family_group(family):
-    """字族右键：找出它所在的分组 / 快照，然后进同一个导出对话框。"""
+    """字族右键：找出它所在的分组 / 快照，直接进导出对话框。
+
+    2026-12-02 用户反馈：「后面已经有选择的了，这个窗口不需要了吧」—— 原来命中多个来源时
+    先弹一个「挑一个来源」的单选窗口，跟下一步的勾选列表功能重复，还多一次点击。
+    现在不开那个窗口：含这个字族的来源排到最前并标「· 含此字族」，预勾其中最窄的那个
+    （族数最少 = 收窄最精确，通常正是用户当前打开的那个快照），其余来源照常列出可改勾。
+    """
     family = (family or "").strip()
     if not family:
         ui.message("没拿到字族名，请对着具体字族再右键一次。", MENU_FAMILY_GROUP, "warning")
@@ -872,29 +956,26 @@ def do_family_group(family):
         ui.message(error or "没有可导出的分组或快照。", MENU_FAMILY_GROUP, "warning")
         return None
 
-    hits = [s for s in sources if family in s["families"]]
-    if not hits:
+    hit_idx = [i for i, s in enumerate(sources) if family in s["families"]]
+    if not hit_idx:
         ui.message(f"「{family}」不在任何分组或快照里。", MENU_FAMILY_GROUP, "warning")
         return None
 
-    if len(hits) == 1:
-        chosen = hits[0]
-        log(f"「{family}」只在 1 个{chosen['kind']}里：{chosen['name']}")
-    else:
-        index = ui.choose(
-            f"「{family}」在 {len(hits)} 个分组 / 快照里",
-            "挑一个要导出的来源：",
-            [{"text": f"［{s['kind']}］{s['name']} · {len(s['families'])} 族"} for s in hits],
-            note="选中后仍可在下一步改导出目录；整个分组 / 快照会一起导出，不是只导这一个族。",
-            ok_text="继续",
-        )
-        if index is None:
-            log("用户取消了来源选择")
-            return None
-        chosen = hits[index]
+    # 最窄的排第一：族数少 = 用户最可能想要的那个
+    hit_idx.sort(key=lambda i: (len(sources[i]["families"]), i))
+    chosen = sources[hit_idx[0]]
+    hit_ids = {id(sources[i]) for i in hit_idx}
+    hit_set = set(hit_idx)
+    ordered = [sources[i] for i in hit_idx] + [s for i, s in enumerate(sources) if i not in hit_set]
 
-    picked = pick_sources(sources, preselect=chosen,
-                          subtitle=f"「{family}」所在的{chosen['kind']}已勾选，可以再勾上别的来源")
+    if len(hit_idx) == 1:
+        subtitle = f"「{family}」只在{chosen['kind']}「{chosen['name']}」里，已勾选，可以再勾上别的来源"
+    else:
+        subtitle = (f"「{family}」在 {len(hit_idx)} 个来源里，已勾上最窄的「{chosen['name']}」"
+                    f"（{len(chosen['families'])} 族），可以改勾别的")
+    log(f"「{family}」命中 {len(hit_idx)} 个来源，预勾 {chosen['kind']}「{chosen['name']}」")
+
+    picked = pick_sources(ordered, preselect=chosen, subtitle=subtitle, mark_ids=hit_ids)
     if not picked:
         return None
     chosen, root, with_system = picked
@@ -950,9 +1031,15 @@ def open_export_folder():
 
 # --------------------------------------------------------------------------- 入口
 
-def dispatch(menu, family):
+def dispatch(menu, family, payload=None):
     menu = (menu or "").strip()
-    log(f"收到菜单「{menu}」" + (f"（字族 {family}）" if family else ""))
+    payload = payload if isinstance(payload, dict) else {}
+    kind, name = source_from_payload(payload)
+    log(f"收到菜单「{menu}」" + (f"（字族 {family}）" if family else "")
+        + (f"（{kind} {name}）" if name else ""))
+    if name:
+        # 分组 / 快照右键：payload 里带着具体来源，优先按它走
+        return do_one_source(kind, name, family)
     if "族字体" in menu or "所在分组" in menu:
         return do_family_group(family)
     if menu.startswith("导出设置") or menu.startswith("设置"):
@@ -1028,7 +1115,7 @@ def main():
                 family = ""
                 if (payload.get("source") or "") != "plugin-row":
                     family = payload.get("family") or ""
-                run_job(dispatch, payload.get("menu"), family)
+                run_job(dispatch, payload.get("menu"), family, payload)
             else:
                 log(f"未处理的钩子：{hook}")
         else:
