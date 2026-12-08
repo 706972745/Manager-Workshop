@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地目录浏览器</title>
+<style nonce="__NONCE__">
+  /* Palette and controls adapted from FontManager 2.9.3 app.css and design/tokens.css. */
+  :root {
+    color-scheme: light dark;
+    --canvas: #fafaf8;
+    --panel: #fff;
+    --text: #141412;
+    --muted: #6b6b66;
+    --line: #e2e2dd;
+    --hover: #f1f1ed;
+    --accent: #1b4fe0;
+    --accent-text: #fff;
+    --switch-track: #eaeae5;
+    --switch-border: rgba(22,22,32,.08);
+    --switch-gradient: linear-gradient(135deg,#1b4fe0,#1a42b8);
+    --switch-glow: rgba(27,79,224,.14);
+    --switch-thumb-shadow: 0 1px 2px rgba(20,20,18,.06);
+    --control-bg: rgba(22,22,32,.04);
+    --control-hover: rgba(22,22,32,.07);
+    --control-border-hover: #9b9b95;
+    --ctl: 28px;
+    --ctl-compact: 24px;
+    --radius: 6px;
+    --motion: 100ms cubic-bezier(.4,0,.2,1);
+    font: 13px/1.5 "Inter Variable", "Inter", system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: var(--canvas);
+    color: var(--text);
+    accent-color: var(--accent);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --canvas: #111110;
+      --panel: #171715;
+      --text: #f2f2ef;
+      --muted: #a8a8a2;
+      --line: #2a2a27;
+      --hover: #1c1c1a;
+      --accent: #5b8cff;
+      --accent-text: #111110;
+      --switch-track: #1f1f1d;
+      --switch-border: rgba(255,255,255,.08);
+      --switch-gradient: linear-gradient(135deg,#5b8cff,#2f6bff);
+      --switch-glow: rgba(91,140,255,.2);
+      --switch-thumb-shadow: 0 1px 2px rgba(0,0,0,.28);
+      --control-bg: rgba(255,255,255,.04);
+      --control-hover: rgba(255,255,255,.07);
+      --control-border-hover: #9a9a94;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { :root { --motion: 0ms; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0,1fr); overflow: hidden; }
+  [hidden] { display: none !important; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .toolbar { padding: 10px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .action, input[type=search], select, textarea { border: 1px solid var(--line); border-radius: var(--radius); }
+  .action, select { min-height: var(--ctl); padding: 3px 10px; background: var(--control-bg); font-size: 12px; font-weight: 500; }
+  .action { transition: background-color var(--motion), border-color var(--motion); }
+  .action:hover:not(:disabled), select:hover { background: var(--control-hover); border-color: var(--control-border-hover); }
+  .action.primary { color: var(--accent-text); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .action.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+  .search-field { position: relative; display: flex; flex: 1 1 155px; min-width: 0; }
+  .search-field::before, .search-field::after {
+    content: "";
+    position: absolute;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search-field::before { left: 10px; top: 8px; width: 8px; height: 8px; border: 1.4px solid; border-radius: 50%; }
+  .search-field::after { left: 18px; top: 17px; width: 5px; height: 1.4px; background: currentColor; transform: rotate(45deg); }
+  input[type=search] { min-height: var(--ctl); width: 100%; min-width: 0; padding: 4px 9px 4px 29px; background: var(--panel); }
+  input::placeholder { color: var(--muted); }
+  #message { padding: 7px 16px; background: var(--control-bg); color: var(--text); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  #message:empty { display: none; }
+  #notices { max-height: 32dvh; overflow: auto; }
+  #locations { padding: 8px 16px; border-bottom: 1px solid var(--line); }
+  #locations p { margin: 0 0 5px; }
+  #locations button { display: block; width: 100%; text-align: left; margin: 4px 0; overflow-wrap: anywhere; }
+  #workspace { display: grid; grid-template-columns: minmax(155px,min(29%,240px)) minmax(0,1fr); min-height: 0; }
+  aside { min-width: 0; overflow: auto; border-right: 1px solid var(--line); padding: 12px 8px; }
+  aside h2 { margin: 0 6px 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  main { min-width: 0; overflow: auto; background: var(--panel); padding: 16px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  #tree ul { padding-inline-start: 6px; margin-inline-start: 7px; border-inline-start: 1px solid var(--line); }
+  .branch { display: flex; min-width: 0; }
+  .toggle, .node { border: 0; background: none; padding: 3px 5px; text-align: left; }
+  .toggle { min-height: var(--ctl-compact); flex: 0 0 22px; border-radius: 4px; text-align: center; color: var(--muted); }
+  button.toggle:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+  .node { min-width: 0; flex: 1; border-radius: 5px; display: flex; align-items: center; gap: 6px; }
+  .node, .row { transition: background-color var(--motion); }
+  .node:hover, .node[aria-current=true], .row:hover, .row:has(.file[aria-pressed=true]) { background: var(--hover); }
+  .node[aria-current=true], .row:has(.file[aria-pressed=true]) { box-shadow: inset 2px 0 var(--accent); }
+  .node[aria-current=true] { font-weight: 600; }
+  .node span:first-child, .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .node .number { margin-inline-start: auto; font-size: 11px; }
+  .number, .muted { color: var(--muted); font-variant-numeric: tabular-nums; }
+  h1 { font-size: 18px; font-weight: 650; margin: 0 0 3px; overflow-wrap: anywhere; }
+  #path { font-size: 12px; overflow-wrap: anywhere; margin: 0 0 10px; }
+  #summary { margin: 0 0 9px; font-size: 12px; }
+  #batch { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 7px 8px; margin-bottom: 8px; background: var(--canvas); border-radius: var(--radius); }
+  #batch .action { min-height: var(--ctl-compact); padding-inline: 8px; }
+  #selection { margin-inline-end: auto; font-size: 12px; }
+  .row { display: grid; grid-template-columns: 23px minmax(0,1fr) max-content; column-gap: 5px; align-items: center; padding: 3px 4px; border-top: 1px solid var(--line); }
+  .row > input { justify-self: center; margin: 0; }
+  .file { display: block; min-width: 0; width: 100%; overflow: hidden; border: 0; background: none; text-align: left; padding: 4px 7px; border-radius: 5px; }
+  .file-name { display: block; font-weight: 600; }
+  .face-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .file-actions { display: flex; align-items: center; justify-content: flex-end; padding-inline: 5px; }
+  .state { text-align: right; color: var(--muted); font-size: 12px; }
+  /* Match the compact PillToggle in FontManager 2.9.3. */
+  .pill-toggle {
+    position: relative;
+    width: 34px;
+    height: 19px;
+    padding: 0;
+    border: 1px solid var(--switch-border);
+    border-radius: 999px;
+    background: var(--switch-track);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.3);
+    transition: background-color var(--motion), border-color var(--motion), box-shadow var(--motion);
+  }
+  .pill-toggle::before {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+    border-radius: 10px;
+  }
+  .pill-toggle:disabled { cursor: not-allowed; }
+  .pill-on {
+    background: var(--switch-gradient);
+    border-color: transparent;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 0 14px var(--switch-glow);
+  }
+  .pill-mixed { border-color: var(--accent); }
+  .pill-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: linear-gradient(180deg,#fff,#e2e2e6);
+    box-shadow: var(--switch-thumb-shadow);
+    transform: translateX(var(--thumb-offset,0px)) scaleX(var(--thumb-scale,1));
+    transform-origin: var(--thumb-origin,0%) 50%;
+    transition: transform var(--motion);
+  }
+  .pill-mixed { --thumb-offset: 7.5px; --thumb-origin: 50%; }
+  .pill-on { --thumb-offset: 15px; --thumb-origin: 100%; }
+  .pill-toggle:active:not(:disabled) { --thumb-scale: 1.25; }
+  #preview { position: sticky; bottom: 0; background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; margin-top: 12px; }
+  #preview header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 7px; }
+  #preview-title { flex: 1; min-width: 100px; font-weight: 600; overflow-wrap: anywhere; }
+  #face { max-width: 100%; }
+  #sample { width: 100%; min-height: 38px; padding: 6px 8px; resize: vertical; background: var(--panel); }
+  #specimen { font-size: clamp(22px,6vw,42px); line-height: 1.28; white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; max-height: 130px; overflow: auto; }
+  #preview-error { margin: 3px 0 0; color: var(--muted); }
+  #preview-error:empty { display: none; }
+  @media (max-width: 560px) {
+    #workspace { grid-template-columns: minmax(100px,33%) minmax(0,1fr); }
+    .toolbar { padding-inline: 10px; }
+    main { padding-inline: 10px; }
+    #selection { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <button type="button" class="action primary" id="choose">选择文件夹</button>
+  <button type="button" class="action" id="refresh" disabled>重新扫描</button>
+  <div class="search-field">
+    <input type="search" id="search" aria-label="搜索目录、文件或字族" placeholder="搜索目录、文件或字族" disabled>
+  </div>
+</header>
+<div id="notices">
+  <div id="message" role="status" aria-live="polite"></div>
+  <section id="locations" aria-label="选择字族所在文件夹" hidden></section>
+</div>
+<div id="workspace">
+  <aside aria-label="目录分组"><h2>目录分组</h2><ul id="tree"></ul></aside>
+  <main>
+    <h1 id="folder">选择字体文件夹</h1>
+    <p id="path" class="muted" hidden></p>
+    <p id="summary" class="muted">从目录树选择分组，再预览或启停其中的字体。</p>
+    <div id="batch" hidden>
+      <span id="selection" class="number"></span>
+      <button type="button" class="action" id="select-all">全选</button>
+      <button type="button" class="action" id="clear">清除</button>
+      <button type="button" class="action" id="activate">启用</button>
+      <button type="button" class="action" id="deactivate">停用</button>
+    </div>
+    <ul id="files" aria-label="直属字体文件"></ul>
+    <section id="preview" aria-label="字体预览" hidden>
+      <header>
+        <span id="preview-title"></span>
+        <select id="face" aria-label="预览字面"></select>
+        <button type="button" class="action" id="close-preview">关闭预览</button>
+      </header>
+      <textarea rows="1" id="sample" aria-label="预览样文">字体样文 Aa 0123　永</textarea>
+      <p id="preview-error" role="status"></p>
+      <p id="specimen" hidden></p>
+    </section>
+  </main>
+</div>
+<script nonce="__NONCE__">
+"use strict";
+const $ = (id) => document.getElementById(id);
+const labels = {active:"已启用", inactive:"已停用", mixed:"部分启用", unknown:"索引不可用", unindexed:"未索引"};
+const pathKey = (parts) => JSON.stringify(parts);
+const rootKey = pathKey([]);
+let version = -1, data, groups = new Map(), selected = rootKey, open = new Set([rootKey]);
+let checked = new Set(), busy = false, previewId, previewInfo, previewSerial = 0, loadedFont;
+let timer, stateRequest, pending = false, canRefresh = false, locationRevision;
+function element(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function action(label, click) {
+  const item = element("button", label, "action");
+  item.type = "button";
+  item.addEventListener("click", click);
+  return item;
+}
+const fileMatches = (file, query) => file.name.toLowerCase().includes(query)
+  || file.faces.some((face) => face.family.toLowerCase().includes(query));
+
+function resetPreview() {
+  previewSerial++;
+  if (loadedFont) document.fonts.delete(loadedFont);
+  loadedFont = previewId = previewInfo = undefined;
+  $("preview").hidden = true;
+  $("files").querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+}
+
+function applyResult(result) {
+  if (data?.root !== result.root) {
+    selected = rootKey;
+    open = new Set([rootKey]);
+    checked.clear();
+  }
+  data = result;
+  groups = new Map();
+  for (const row of data.directories) {
+    const name = row.path.at(-1) ?? data.root.replace(/[\\/]+$/, "").split(/[\\/]/).at(-1);
+    groups.set(pathKey(row.path), {...row, name, children:[]});
+  }
+  for (const [key, row] of groups) {
+    if (row.path.length) groups.get(pathKey(row.path.slice(0,-1)))?.children.push(key);
+  }
+  if (!groups.has(selected)) selected = rootKey;
+  const ids = new Set(groups.get(selected)?.files.filter((f)=>f.manageable).map((f)=>f.id));
+  checked = new Set([...checked].filter((id)=>ids.has(id)));
+  if (previewId && !groups.get(selected)?.files.some((f)=>f.id===previewId)) resetPreview();
+}
+
+function switchFolder(key) {
+  if (key !== selected) {
+    selected = key;
+    checked.clear();
+    resetPreview();
+  }
+  render();
+  [...$("tree").querySelectorAll(".node")].find((item)=>item.dataset.key===key)?.focus();
+}
+
+function updateBatch(row) {
+  const manageable = row.files.filter((file)=>file.manageable).length;
+  $("batch").hidden = !manageable;
+  $("selection").textContent = `已选 ${checked.size} 个文件`;
+  $("select-all").disabled = pending || busy || checked.size === manageable;
+  for (const id of ["clear", "activate", "deactivate"]) {
+    $(id).disabled = pending || busy || !checked.size;
+  }
+}
+
+function render() {
+  for (const button of $("locations").querySelectorAll("button")) button.disabled = pending || busy;
+  const q = $("search").value.trim().toLowerCase();
+  $("choose").disabled = pending || busy;
+  $("refresh").disabled = pending || busy || !canRefresh;
+  $("search").disabled = !data;
+  if (!data) return;
+  const hits = new Set();
+  if (q) {
+    for (const [key, row] of groups) {
+      if (!row.name.toLowerCase().includes(q) && !row.files.some((f)=>fileMatches(f,q))) continue;
+      hits.add(key);
+      for (let i=row.path.length-1;i>=0;i--) hits.add(pathKey(row.path.slice(0,i)));
+    }
+  }
+  function renderGroup(key, list) {
+    if (q && !hits.has(key)) return;
+    const row = groups.get(key);
+    const li = element("li");
+    const branch = element("div", undefined, "branch");
+    const expanded = !!q || open.has(key);
+    if (row.children.length) {
+      const arrow = element("button", expanded ? "▾" : "▸", "toggle");
+      arrow.type = "button";
+      arrow.disabled = Boolean(q);
+      arrow.setAttribute("aria-expanded", String(expanded));
+      arrow.setAttribute("aria-label", (expanded ? "收起 " : "展开 ") + row.name);
+      arrow.addEventListener("click", ()=>{
+        expanded ? open.delete(key) : open.add(key);
+        render();
+        [...$("tree").querySelectorAll(".node")].find((item)=>item.dataset.key===key)
+          ?.previousElementSibling?.focus();
+      });
+      branch.append(arrow);
+    } else {
+      branch.append(element("span", "", "toggle"));
+    }
+    const label = element("button", undefined, "node");
+    label.type = "button";
+    label.dataset.key = key;
+    label.title = row.path.join(" / ") || data.root;
+    label.setAttribute("aria-current",String(selected===key));
+    label.append(element("span", row.name));
+    if (row.files.length) label.append(element("span", String(row.files.length), "number"));
+    label.addEventListener("click",()=>switchFolder(key));
+    branch.append(label);
+    li.append(branch);
+    list.append(li);
+    if (expanded && row.children.length) {
+      const children = element("ul");
+      for (const child of row.children) renderGroup(child, children);
+      if (children.childElementCount) li.append(children);
+    }
+  }
+  $("tree").replaceChildren();
+  if (!q || hits.size) renderGroup(rootKey,$("tree"));
+  else $("tree").append(element("li","没有匹配的目录或字体","muted"));
+  const row = groups.get(selected);
+  $("folder").textContent = row.name;
+  $("path").hidden = false;
+  const rootPath = data.root.replaceAll("/", "\\");
+  $("path").textContent = row.path.length ? [rootPath.replace(/\\+$/, ""), ...row.path].join("\\") : rootPath;
+  const files = q && !row.name.toLowerCase().includes(q) ? row.files.filter((f)=>fileMatches(f,q)) : row.files;
+  const total = data.indexAvailable ? ` · 全目录 ${data.files} 个文件，${data.unindexed} 个未索引` : "";
+  $("summary").textContent = (files.length ? `${files.length} 个直属字体文件`
+    : q ? "此分组没有匹配的字体文件" : "此分组没有直属字体文件") + total;
+  updateBatch(row);
+  const list = $("files");
+  list.replaceChildren();
+  for (const file of files) {
+    const li = element("li",undefined,"row");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = checked.has(file.id);
+    box.disabled = pending || busy || !file.manageable;
+    box.setAttribute("aria-label", "选择 " + file.name);
+    box.addEventListener("change", ()=>{
+      box.checked ? checked.add(file.id) : checked.delete(file.id);
+      updateBatch(row);
+    });
+    const details = element("button",undefined,"file");
+    details.type = "button";
+    details.title = file.name;
+    details.setAttribute("aria-pressed", String(file.id===previewId));
+    details.append(element("span",file.name,"file-name"));
+    const faces = file.faces.map((f)=>[f.family,f.style].filter(Boolean).join(" ")).join(" · ");
+    if (faces) {
+      const subtitle = element("span",faces,"muted face-name");
+      subtitle.title = faces;
+      details.append(subtitle);
+    }
+    details.addEventListener("click",()=>{
+      void openPreview(file);
+      details.setAttribute("aria-pressed", "true");
+    });
+    const controls = element("div",undefined,"file-actions");
+    if (file.manageable) {
+      const on = file.state === "active";
+      const mixed = file.state === "mixed";
+      const toggle = element("button", undefined, "pill-toggle");
+      toggle.type = "button";
+      toggle.disabled = pending || busy;
+      toggle.title = labels[file.state];
+      toggle.classList.toggle("pill-on", on);
+      toggle.classList.toggle("pill-mixed", mixed);
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", String(on));
+      toggle.setAttribute("aria-label", file.name + (mixed ? "，部分启用" : "，启用状态"));
+      toggle.append(element("span", undefined, "pill-thumb"));
+      toggle.addEventListener("click", () => perform(on ? "deactivate" : "activate", [file.id]));
+      controls.append(toggle);
+    } else {
+      controls.append(element("span", labels[file.state], "state"));
+    }
+    li.append(box,details,controls);
+    list.append(li);
+  }
+}
+
+async function body(response) {
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
+  return payload;
+}
+function showLocation(location) {
+  if (location?.revision === locationRevision) return;
+  locationRevision = location?.revision;
+  const list = $("locations");
+  list.replaceChildren();
+  list.hidden = !location?.choices;
+  if (location?.choices) {
+    list.append(element("p", "「" + location.family + "」分布在多个文件夹，请选择要打开的文件夹。"));
+    for (const choice of location.choices) {
+      list.append(action(choice.path, ()=>perform("jump", [choice.id])));
+    }
+  } else if (location?.folder) {
+    const key = pathKey(location.folder);
+    if (!groups.has(key)) return;
+    $("search").value = "";
+    for (let i=0;i<location.folder.length;i++) open.add(pathKey(location.folder.slice(0,i)));
+    if (key === selected) resetPreview();
+    switchFolder(key);
+  }
+}
+
+async function poll() {
+  clearTimeout(timer);
+  const request = new AbortController();
+  stateRequest = request;
+  try {
+    const state = await body(await fetch("state?version="+version, {signal:request.signal}));
+    if (request.signal.aborted) return;
+    const changed = busy !== state.busy || canRefresh !== state.canRefresh || state.result;
+    busy = state.busy;
+    canRefresh = state.canRefresh;
+    if (state.result) { version = state.version; applyResult(state.result); }
+    $("message").textContent = state.message || (busy ? "正在处理，请稍候…" : "");
+    if (!busy) showLocation(state.location);
+    if (changed) render();
+    timer = setTimeout(poll,busy ? 330 : 1600);
+  } catch {
+    if (request.signal.aborted) return;
+    $("message").textContent = "正在重连插件。若持续失败，请重新打开面板。";
+    timer = setTimeout(poll, 2300);
+  }
+}
+async function perform(action, ids=[]) {
+  if (busy || pending) return;
+  clearTimeout(timer);
+  stateRequest?.abort();
+  pending = true;
+  render();
+  try {
+    await body(await fetch("action",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action,ids})}));
+    pending = false;
+    busy = true;
+    await poll();
+    render();
+  } catch (error) {
+    pending = false;
+    render();
+    $("message").textContent = error.message;
+    timer = setTimeout(poll,2300);
+  }
+}
+async function openPreview(file) {
+  resetPreview();
+  previewId = file.id;
+  const serial = previewSerial;
+  $("preview").hidden = false;
+  $("preview-title").textContent = file.name;
+  $("preview-error").textContent = "正在读取字面…";
+  $("specimen").hidden = true;
+  $("face").replaceChildren();
+  $("face").hidden = true;
+  try {
+    const {count} = await body(await fetch("faces?" + new URLSearchParams({id:file.id})));
+    if (serial !== previewSerial) return;
+    previewInfo = file;
+    for (let index=0;index<count;index++) {
+      const metadata = file.faces.find((f)=>f.faceIndex===index);
+      const option = element("option", metadata ? [metadata.family,metadata.style].filter(Boolean).join(" ") : `字面 ${index+1}`);
+      option.value = String(index);
+      $("face").append(option);
+    }
+    $("face").hidden = count<=1;
+    await loadPreview();
+  } catch (error) {
+    if (serial===previewSerial) $("preview-error").textContent = "无法预览 · " + error.message;
+  }
+}
+async function loadPreview() {
+  const serial = ++previewSerial;
+  if (loadedFont) document.fonts.delete(loadedFont);
+  loadedFont = undefined;
+  $("specimen").hidden = true;
+  $("preview-error").textContent = "正在加载预览…";
+  try {
+    const params = new URLSearchParams({id:previewInfo.id,index:$("face").value});
+    async function readFont() {
+      const response = await fetch("preview?" + params);
+      if (!response.ok) await body(response);
+      return new FontFace("Specimen"+serial,await response.arrayBuffer()).load();
+    }
+    let font;
+    try {
+      font = await readFont();
+    } catch (error) {
+      if (!(error instanceof DOMException) || serial!==previewSerial) throw error;
+      params.set("repair","1");
+      font = await readFont();
+    }
+    if (serial!==previewSerial) return;
+    document.fonts.add(font);
+    loadedFont = font;
+    $("specimen").style.fontFamily = font.family;
+    $("specimen").textContent = $("sample").value;
+    $("specimen").hidden = false;
+    $("preview-error").textContent = "";
+    $("preview").scrollIntoView({block:"nearest"});
+  } catch (error) {
+    if (serial===previewSerial) $("preview-error").textContent = "无法预览这个字面 · " + error.message;
+  }
+}
+$("choose").addEventListener("click",()=>perform("choose"));
+$("refresh").addEventListener("click",()=>perform("refresh"));
+$("activate").addEventListener("click",()=>perform("activate",[...checked]));
+$("deactivate").addEventListener("click",()=>perform("deactivate",[...checked]));
+$("select-all").addEventListener("click",()=>{
+  const row = groups.get(selected);
+  if (!row) return;
+  $("search").value = "";
+  checked = new Set(row.files.filter((file)=>file.manageable).map((file)=>file.id));
+  render();
+});
+$("clear").addEventListener("click",()=>{checked.clear(); render();});
+$("search").addEventListener("input",()=>{checked.clear(); render();});
+$("face").addEventListener("change",loadPreview);
+$("sample").addEventListener("input",()=>{$("specimen").textContent=$("sample").value;});
+$("close-preview").addEventListener("click",resetPreview);
+poll();
+</script>
+</body>
+</html>
