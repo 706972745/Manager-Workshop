@@ -1,0 +1,54 @@
+{
+  "interpreter": "python",
+  "hooks": [
+    "init",
+    "context-menu",
+    "settings"
+  ],
+  "menus": [
+    {
+      "title": "在本地目录浏览器中打开",
+      "on": "family"
+    }
+  ],
+  "settings": {
+    "title": "打开本地目录浏览器",
+    "hook": "settings"
+  },
+  "requirements": {
+    "runtime": "Python 3.10+",
+    "platforms": [
+      "Windows"
+    ]
+  },
+  "id": "FM-DIR-BROWSE",
+  "name": "本地目录浏览器",
+  "brief": "按本地目录结构定位字体，以及预览、启用或停用。",
+  "detail": "按本地文件夹结构浏览和搜索字体，点击目录即可查看其中的字体。支持按目录名、文件名和字族名搜索，也可输入样文预览 TTF、OTF、TTC 和 OTC 字体，并切换集合字体中的不同字面。\n已索引且可管理的字体可以单独启用、停用，也可以批量操作当前目录中的字体。未索引字体仍可浏览和预览。字体启停状态会与 FontManager 同步。\n适用于 Windows 版 FontManager 2.9.3，需安装 Python 3.10 或更新版本并开启本地 API。启用和停用字体还需在 FontManager 中开启重大操作权限，并授权本插件。",
+  "author": "Harukaka89",
+  "version": "0.0.1",
+  "entry": "main.py",
+  "apiLevel": 1,
+  "permissions": [
+    "read:fonts",
+    "write:fonts"
+  ],
+  "runtime": "python",
+  "lang": "zh-CN",
+  "official": false,
+  "uploadedAt": "2026-12-08T11:30:27Z",
+  "files": [
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "main.py"
+    },
+    {
+      "path": "panel.html"
+    },
+    {
+      "path": "plugin.json"
+    }
+  ]
+}
