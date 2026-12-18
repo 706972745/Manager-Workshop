@@ -1,0 +1,267 @@
+{
+  "interpreter": "python",
+  "hooks": [
+    "init",
+    "context-menu",
+    "settings"
+  ],
+  "menus": [
+    {
+      "title": "嗅探当前打开的设计文档…",
+      "on": "plugin"
+    },
+    {
+      "title": "预检文件或文件夹…",
+      "on": "plugin"
+    },
+    {
+      "title": "查看上次嗅探结果",
+      "on": "plugin"
+    },
+    {
+      "title": "撤销上次启用",
+      "on": "plugin"
+    }
+  ],
+  "settings": {
+    "title": "字体嗅探 · 设置",
+    "hook": "settings"
+  },
+  "requirements": {
+    "runtime": "Python 3.10+",
+    "system": [
+      "Windows PowerShell 5.1（CorelDRAW 采集与无 tkinter 时的面板兜底）",
+      "Photoshop / Illustrator / CorelDRAW（可选；都没有时只用离线解析）",
+      "FontManager 1.9.25+（重大操作两道闸）"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "note": "零第三方库、不自带解释器。启用字体走主程序 API（POST /fonts/activate，需 write:fonts，属重大操作）；主程序没有「列出文档用了哪些字体」的端点，所以读文档由插件完成（ExtendScript 与 PowerShell COM，全部只读、全部带超时）。"
+  },
+  "summary": "打开别人的 cdr / ai / psd 前先看清缺哪些字体，一键补齐（你点确认才动手）",
+  "description": "读一份 cdr / ai / psd / pdf，列出它用了哪些字体、哪些你库里没有、哪些有但没启用。在文件交给设计软件之前先把字体备好，缺字体弹窗就不会列出一长串。只做三件事：读、告诉、启用。默认不动你的文档，只有你点了确认才启用字体。启用前按三色分级：一模一样的绿色可直接用，只差一点字重的黄色要看一眼，字体或字重不一样的红色要你逐个点头。",
+  "id": "FM-FONT-SNIFF",
+  "name": "字体嗅探（文档缺字体）",
+  "brief": "打开别人的 cdr / ai / psd 前先看清缺哪些字体，一键补齐（你点确认才动手）",
+  "detail": "读一份 cdr / ai / psd / pdf，列出它用了哪些字体、哪些你库里没有、哪些有但没启用。在文件交给设计软件之前先把字体备好，缺字体弹窗就不会列出一长串。只做三件事：读、告诉、启用。默认不动你的文档，只有你点了确认才启用字体。启用前按三色分级：一模一样的绿色可直接用，只差一点字重的黄色要看一眼，字体或字重不一样的红色要你逐个点头。",
+  "author": "helloooooseff",
+  "version": "1.0.1",
+  "entry": "main.py",
+  "apiLevel": 1,
+  "permissions": [
+    "read:fonts",
+    "write:fonts",
+    "read:apps"
+  ],
+  "runtime": null,
+  "lang": "zh-CN",
+  "official": false,
+  "uploadedAt": "2026-12-18T10:27:35Z",
+  "files": [
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "__pycache__/api.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/config.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/execute.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/fontmetrics.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/menu.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/model.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/proto.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/selfcheck.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/sniff.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/state.cpython-313.pyc"
+    },
+    {
+      "path": "api.py"
+    },
+    {
+      "path": "config.py"
+    },
+    {
+      "path": "execute.py"
+    },
+    {
+      "path": "fontmetrics.py"
+    },
+    {
+      "path": "fonts/__init__.py"
+    },
+    {
+      "path": "fonts/__pycache__/__init__.cpython-313.pyc"
+    },
+    {
+      "path": "fonts/__pycache__/grade.cpython-313.pyc"
+    },
+    {
+      "path": "fonts/__pycache__/library.cpython-313.pyc"
+    },
+    {
+      "path": "fonts/__pycache__/normalize.cpython-313.pyc"
+    },
+    {
+      "path": "fonts/grade.py"
+    },
+    {
+      "path": "fonts/library.py"
+    },
+    {
+      "path": "fonts/normalize.py"
+    },
+    {
+      "path": "locales/__init__.py"
+    },
+    {
+      "path": "locales/__pycache__/__init__.cpython-313.pyc"
+    },
+    {
+      "path": "locales/en.json"
+    },
+    {
+      "path": "locales/zh-CN.json"
+    },
+    {
+      "path": "main.py"
+    },
+    {
+      "path": "menu.py"
+    },
+    {
+      "path": "model.py"
+    },
+    {
+      "path": "plugin.json"
+    },
+    {
+      "path": "proto.py"
+    },
+    {
+      "path": "self-check.json"
+    },
+    {
+      "path": "selfcheck.py"
+    },
+    {
+      "path": "sniff.py"
+    },
+    {
+      "path": "sources/__init__.py"
+    },
+    {
+      "path": "sources/__pycache__/__init__.cpython-313.pyc"
+    },
+    {
+      "path": "sources/__pycache__/adobe.cpython-313.pyc"
+    },
+    {
+      "path": "sources/__pycache__/corel.cpython-313.pyc"
+    },
+    {
+      "path": "sources/__pycache__/files.cpython-313.pyc"
+    },
+    {
+      "path": "sources/__pycache__/win.cpython-313.pyc"
+    },
+    {
+      "path": "sources/__pycache__/winui.cpython-313.pyc"
+    },
+    {
+      "path": "sources/adobe.py"
+    },
+    {
+      "path": "sources/corel.py"
+    },
+    {
+      "path": "sources/files.py"
+    },
+    {
+      "path": "sources/win.py"
+    },
+    {
+      "path": "sources/winui.py"
+    },
+    {
+      "path": "state.json"
+    },
+    {
+      "path": "state.py"
+    },
+    {
+      "path": "ui/__init__.py"
+    },
+    {
+      "path": "ui/__pycache__/__init__.cpython-313.pyc"
+    },
+    {
+      "path": "ui/__pycache__/pair.cpython-313.pyc"
+    },
+    {
+      "path": "ui/__pycache__/panel.cpython-313.pyc"
+    },
+    {
+      "path": "ui/__pycache__/ps_ui.cpython-313.pyc"
+    },
+    {
+      "path": "ui/__pycache__/selection.cpython-313.pyc"
+    },
+    {
+      "path": "ui/__pycache__/web_panel.cpython-313.pyc"
+    },
+    {
+      "path": "ui/__pycache__/web_server.cpython-313.pyc"
+    },
+    {
+      "path": "ui/__pycache__/window.cpython-313.pyc"
+    },
+    {
+      "path": "ui/pair.py"
+    },
+    {
+      "path": "ui/panel.py"
+    },
+    {
+      "path": "ui/pick.py"
+    },
+    {
+      "path": "ui/ps_ui.py"
+    },
+    {
+      "path": "ui/selection.py"
+    },
+    {
+      "path": "ui/settings.py"
+    },
+    {
+      "path": "ui/web_panel.py"
+    },
+    {
+      "path": "ui/web_server.py"
+    },
+    {
+      "path": "ui/web_settings.py"
+    },
+    {
+      "path": "ui/window.py"
+    }
+  ]
+}

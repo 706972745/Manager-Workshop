@@ -1,0 +1,41 @@
+{
+  "at": 1797583399,
+  "ok": true,
+  "missing": [],
+  "permissions": [
+    "read:fonts",
+    "write:fonts",
+    "read:apps"
+  ],
+  "version": "2.9.4",
+  "apiVersion": "1",
+  "routeCount": 70,
+  "dangerousRoutes": [
+    "/api/v1/collections/{name}/apply",
+    "/api/v1/fonts/activate",
+    "/api/v1/fonts/deactivate",
+    "/api/v1/fonts/install",
+    "/api/v1/fonts/scan",
+    "/api/v1/fonts/uninstall",
+    "/api/v1/import",
+    "/api/v1/library/dedupe",
+    "/api/v1/library/restore-deduped",
+    "/api/v1/online/download",
+    "/api/v1/plugins/install",
+    "/api/v1/plugins/{id}/enable",
+    "/api/v1/runtimes/{kind}",
+    "/api/v1/runtimes/{kind}/download",
+    "/api/v1/settings",
+    "/api/v1/snapshots",
+    "/api/v1/snapshots/{name}",
+    "/api/v1/snapshots/{name}/apply",
+    "/api/v1/snapshots/{name}/clear",
+    "/api/v1/trash",
+    "/api/v1/trash/restore",
+    "/api/v1/trash/{id}",
+    "/api/v1/update/download",
+    "/api/v1/update/install"
+  ],
+  "gate": "open",
+  "error": ""
+}
