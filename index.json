@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-11T08:53:42Z",
+  "generatedAt": "2026-12-21T02:04:57Z",
   "official": [
     {
       "id": "FM-FONT-SYNC",
@@ -443,6 +443,479 @@
       ],
       "dir": "plugins/FM-FONT-RENAME__alice",
       "size": 2278
+    },
+    {
+      "id": "FM-FONT-SNIFF",
+      "name": "字体嗅探（文档缺字体）",
+      "brief": "打开别人的 cdr / ai / psd 前先看清缺哪些字体，一键补齐（你点确认才动手）",
+      "detail": "读一份 cdr / ai / psd / pdf，列出它用了哪些字体、哪些你库里没有、哪些有但没启用。在文件交给设计软件之前先把字体备好，缺字体弹窗就不会列出一长串。只做三件事：读、告诉、启用。默认不动你的文档，只有你点了确认才启用字体。启用前按三色分级：一模一样的绿色可直接用，只差一点字重的黄色要看一眼，字体或字重不一样的红色要你逐个点头。",
+      "author": "helloooooseff",
+      "version": "1.0.1",
+      "permissions": [
+        "read:fonts",
+        "write:fonts",
+        "read:apps"
+      ],
+      "runtime": null,
+      "minAppVersion": null,
+      "lang": "zh-CN",
+      "entry": "main.py",
+      "apiLevel": 1,
+      "hooks": [
+        "init",
+        "context-menu",
+        "settings"
+      ],
+      "menus": [
+        {
+          "title": "嗅探当前打开的设计文档…",
+          "on": "plugin"
+        },
+        {
+          "title": "预检文件或文件夹…",
+          "on": "plugin"
+        },
+        {
+          "title": "查看上次嗅探结果",
+          "on": "plugin"
+        },
+        {
+          "title": "撤销上次启用",
+          "on": "plugin"
+        }
+      ],
+      "settings": {
+        "title": "字体嗅探 · 设置",
+        "hook": "settings"
+      },
+      "summary": "打开别人的 cdr / ai / psd 前先看清缺哪些字体，一键补齐（你点确认才动手）",
+      "description": "读一份 cdr / ai / psd / pdf，列出它用了哪些字体、哪些你库里没有、哪些有但没启用。在文件交给设计软件之前先把字体备好，缺字体弹窗就不会列出一长串。只做三件事：读、告诉、启用。默认不动你的文档，只有你点了确认才启用字体。启用前按三色分级：一模一样的绿色可直接用，只差一点字重的黄色要看一眼，字体或字重不一样的红色要你逐个点头。",
+      "requirements": {
+        "runtime": "Python 3.10+",
+        "system": [
+          "Windows PowerShell 5.1（CorelDRAW 采集与无 tkinter 时的面板兜底）",
+          "Photoshop / Illustrator / CorelDRAW（可选；都没有时只用离线解析）",
+          "FontManager 1.9.25+（重大操作两道闸）"
+        ],
+        "platforms": [
+          "Windows"
+        ],
+        "note": "零第三方库、不自带解释器。启用字体走主程序 API（POST /fonts/activate，需 write:fonts，属重大操作）；主程序没有「列出文档用了哪些字体」的端点，所以读文档由插件完成（ExtendScript 与 PowerShell COM，全部只读、全部带超时）。"
+      },
+      "official": false,
+      "uploadedAt": "2026-12-18T10:27:35Z",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "acefec9f9dfdc6d811bf948a933e35a3f516cb17d43e6bd8a5d99bf76c1e7f6d",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/README.md",
+          "size": 14424
+        },
+        {
+          "path": "__pycache__/api.cpython-313.pyc",
+          "sha256": "0ffacca5e9beb0849119dc0c5f2cd86c34a78394ffd16de7d9ad1c4c0c1cc4c7",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/__pycache__/api.cpython-313.pyc",
+          "size": 9245
+        },
+        {
+          "path": "__pycache__/config.cpython-313.pyc",
+          "sha256": "96617731a46c218a84d05a274f8f9d9f2f181515b85a7262185f248a382ca825",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/__pycache__/config.cpython-313.pyc",
+          "size": 5277
+        },
+        {
+          "path": "__pycache__/execute.cpython-313.pyc",
+          "sha256": "85d8d98931784ef0c8d19d2a1d49fc323f651b1c0698278b3c9b3c8b0621f538",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/__pycache__/execute.cpython-313.pyc",
+          "size": 7222
+        },
+        {
+          "path": "__pycache__/fontmetrics.cpython-313.pyc",
+          "sha256": "e09529e0c0d39c9c8e924881071c17ab6d18a5778ea43edd59c8a7f3915657ef",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/__pycache__/fontmetrics.cpython-313.pyc",
+          "size": 8778
+        },
+        {
+          "path": "__pycache__/menu.cpython-313.pyc",
+          "sha256": "2e1be5f190a8193a1a180c8348cc4e65ec8b25080430adb176c6b4e4215e2115",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/__pycache__/menu.cpython-313.pyc",
+          "size": 1397
+        },
+        {
+          "path": "__pycache__/model.cpython-313.pyc",
+          "sha256": "58dce5fb3a9c57f50310bb64b4c2637e45bb3ea6e1d47007883d533c9c82d7f1",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/__pycache__/model.cpython-313.pyc",
+          "size": 17675
+        },
+        {
+          "path": "__pycache__/proto.cpython-313.pyc",
+          "sha256": "9dede7c54a211a9f332f4ed978abe17aeda7751fe99df17f34442cc31da046a8",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/__pycache__/proto.cpython-313.pyc",
+          "size": 2516
+        },
+        {
+          "path": "__pycache__/selfcheck.cpython-313.pyc",
+          "sha256": "b7eaad8cb336c0d9c2fc604601b8cb43bcbb1497e944adb1d59093730b09db34",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/__pycache__/selfcheck.cpython-313.pyc",
+          "size": 5335
+        },
+        {
+          "path": "__pycache__/sniff.cpython-313.pyc",
+          "sha256": "fa9695077b8d1350ff8b782b882c4ac8a7e0657645d23b195ba3714781fa75eb",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/__pycache__/sniff.cpython-313.pyc",
+          "size": 16402
+        },
+        {
+          "path": "__pycache__/state.cpython-313.pyc",
+          "sha256": "3d746daf653e97996ea4247913c29e8801e7186cc618414e1fb327e8ba39630d",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/__pycache__/state.cpython-313.pyc",
+          "size": 11226
+        },
+        {
+          "path": "api.py",
+          "sha256": "a34e02802aba214f10c7b1caf1fe3a7b003cad5cb931dcf7c39f6d7672da97f5",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/api.py",
+          "size": 5873
+        },
+        {
+          "path": "config.py",
+          "sha256": "e1d16a9f1faf751d30c28475d130f3280dba78e642d0d83c53c40830bb7f878b",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/config.py",
+          "size": 3207
+        },
+        {
+          "path": "execute.py",
+          "sha256": "98e2dffd5aecce084ef56475898bcf653e9c3f3b3ff608150b1ca12e97a4e32d",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/execute.py",
+          "size": 4400
+        },
+        {
+          "path": "fontmetrics.py",
+          "sha256": "a18fc7ad73665f996d36e6ca159057c6316ada2bb7e3d316652ce988010ef6ce",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/fontmetrics.py",
+          "size": 6455
+        },
+        {
+          "path": "fonts/__init__.py",
+          "sha256": "20dfe04778ac9ebf58e88cc6424a8accf1b4380fc9e816a08b1117e5ce9bb8c3",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/fonts/__init__.py",
+          "size": 37
+        },
+        {
+          "path": "fonts/__pycache__/__init__.cpython-313.pyc",
+          "sha256": "1595a01ad7f588d0aa02cc78d0ed8ee93ef3b74ece1b52a07e4df7268dea803f",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/fonts/__pycache__/__init__.cpython-313.pyc",
+          "size": 205
+        },
+        {
+          "path": "fonts/__pycache__/grade.cpython-313.pyc",
+          "sha256": "1041b3a3c0b78ab8cd4421f468a89b2a0534a73733cd186f19d690c20ffe8992",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/fonts/__pycache__/grade.cpython-313.pyc",
+          "size": 5165
+        },
+        {
+          "path": "fonts/__pycache__/library.cpython-313.pyc",
+          "sha256": "0c00fafb01573e3d8f648e373291a9b583956853324256017775fa3b9f865feb",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/fonts/__pycache__/library.cpython-313.pyc",
+          "size": 19420
+        },
+        {
+          "path": "fonts/__pycache__/normalize.cpython-313.pyc",
+          "sha256": "fac79e3f3f9e95930cb789a137f420e1f2dc3961500c6d7bc16b203a0683a8e9",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/fonts/__pycache__/normalize.cpython-313.pyc",
+          "size": 17040
+        },
+        {
+          "path": "fonts/grade.py",
+          "sha256": "26352f98cac10c298fef23953086a2320badc81652acaf263b73fce364727ee7",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/fonts/grade.py",
+          "size": 4568
+        },
+        {
+          "path": "fonts/library.py",
+          "sha256": "ce628d2c6777dd1b34d6ffa83973403fb78c4451e5599951ca1da749b9a896c2",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/fonts/library.py",
+          "size": 14999
+        },
+        {
+          "path": "fonts/normalize.py",
+          "sha256": "ab52beb09a8f94a08079b04db0f33634ba2f49b42f6d31fcee4c3f1b76584941",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/fonts/normalize.py",
+          "size": 14216
+        },
+        {
+          "path": "locales/__init__.py",
+          "sha256": "7e37f16ba1a50dd19a579daf08f279f48e7494d0bca6830fb42804932a0f0366",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/locales/__init__.py",
+          "size": 2476
+        },
+        {
+          "path": "locales/__pycache__/__init__.cpython-313.pyc",
+          "sha256": "4036c80158663085ab08e5abffffc72bcf05f29d869f78b975def912bfec1506",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/locales/__pycache__/__init__.cpython-313.pyc",
+          "size": 4276
+        },
+        {
+          "path": "locales/en.json",
+          "sha256": "a269ebbb7a93e9c24b8fe64f9f6a3cf349e551f4e7fd3241a7c1c4719396b82b",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/locales/en.json",
+          "size": 9463
+        },
+        {
+          "path": "locales/zh-CN.json",
+          "sha256": "7a964905ffd190c586a5204875b493bc8b8a7279a28bd358071ae8af975cf332",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/locales/zh-CN.json",
+          "size": 9518
+        },
+        {
+          "path": "main.py",
+          "sha256": "69f3e490aabacce0143e6bef9a2b7ed04d766092eed8bc73af40b88d02c723e6",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/main.py",
+          "size": 33946
+        },
+        {
+          "path": "menu.py",
+          "sha256": "b6c5ba995e939bddca1da561b1a70690255f16e53314e825adb542ceb3033ed0",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/menu.py",
+          "size": 1101
+        },
+        {
+          "path": "model.py",
+          "sha256": "9df767238e4ce65582b861b9fe14f0d1a31dd708e6d48a830f0816db84181d85",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/model.py",
+          "size": 11553
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "1294a85bb92dd09411d1624846774da472d4a47f71d52c8dd4df98a9ac928877",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/plugin.json",
+          "size": 6392
+        },
+        {
+          "path": "proto.py",
+          "sha256": "a0a2baa74db591bfa71a4b8d0688804ca0a8dcaa61b75c12c9cd9d96a4bbac4d",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/proto.py",
+          "size": 1474
+        },
+        {
+          "path": "self-check.json",
+          "sha256": "21dbadbcdf8a17fc0972c41ad151bc82cd7b314c2738fc482994415b99470b27",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/self-check.json",
+          "size": 1034
+        },
+        {
+          "path": "selfcheck.py",
+          "sha256": "a96c168bdd7015db4efd5e2ab4e83cd45c93248a77edeecebeea8979d83cf4fc",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/selfcheck.py",
+          "size": 3320
+        },
+        {
+          "path": "sniff.py",
+          "sha256": "c18e77ebb562c6cfc36d09377b03bf872ff43e05ffa27c34e92b6f6d16385342",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sniff.py",
+          "size": 11056
+        },
+        {
+          "path": "sources/__init__.py",
+          "sha256": "8fae0582f7537ee5b0c38f00aa45f66fd6b08e24cad1aa7fb55af6d5455899b6",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/__init__.py",
+          "size": 3030
+        },
+        {
+          "path": "sources/__pycache__/__init__.cpython-313.pyc",
+          "sha256": "4a08e16d18311a92270f01764643ff60e1171dd8f9e2ad5e109cce58eae84ab1",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/__pycache__/__init__.cpython-313.pyc",
+          "size": 4382
+        },
+        {
+          "path": "sources/__pycache__/adobe.cpython-313.pyc",
+          "sha256": "68e5b2a0abeae1ba435e3ab9650833da3951d78f6cc662237ddd7eb9186d4019",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/__pycache__/adobe.cpython-313.pyc",
+          "size": 10439
+        },
+        {
+          "path": "sources/__pycache__/corel.cpython-313.pyc",
+          "sha256": "637fe7075f235853838c96ef098c14cd228e90abe7114979b02da7ea31fcca5e",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/__pycache__/corel.cpython-313.pyc",
+          "size": 19397
+        },
+        {
+          "path": "sources/__pycache__/files.cpython-313.pyc",
+          "sha256": "8ddbfb6668fcf5d1e05dc0c42406f6047c8f1b835a31be4caa5c8b9acf22b999",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/__pycache__/files.cpython-313.pyc",
+          "size": 37143
+        },
+        {
+          "path": "sources/__pycache__/win.cpython-313.pyc",
+          "sha256": "eb37002503150b471d7ac3a1536ffb09c5254061b2d25c27181da6afa59ded9c",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/__pycache__/win.cpython-313.pyc",
+          "size": 6104
+        },
+        {
+          "path": "sources/__pycache__/winui.cpython-313.pyc",
+          "sha256": "a182d019979edfda5eac39983792cbe3228d1ad5fdfbe1ac026a12ac38411ab5",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/__pycache__/winui.cpython-313.pyc",
+          "size": 18204
+        },
+        {
+          "path": "sources/adobe.py",
+          "sha256": "58f762de94937e32f3484d691f87ca8d1bc6e3410d99a236a275baa29c62996d",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/adobe.py",
+          "size": 8236
+        },
+        {
+          "path": "sources/corel.py",
+          "sha256": "67a76dfd2eb997692262d1b99b1af13c11b42bc7753c03102007eb228014a9cb",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/corel.py",
+          "size": 16612
+        },
+        {
+          "path": "sources/files.py",
+          "sha256": "dfbfbfb84b8b0285672a1c38c20d6499249cbef5e145bc03d883eb93aab6e3c6",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/files.py",
+          "size": 29257
+        },
+        {
+          "path": "sources/win.py",
+          "sha256": "5181d2e4ab2ef358a384936f9bd575b90ea856a4ea39e9d89451bbc1bff04773",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/win.py",
+          "size": 4119
+        },
+        {
+          "path": "sources/winui.py",
+          "sha256": "edb8c7f0e4bcaecc5b022baa76c2ae4a951dd0154fc5da3938ac478b7d3046e7",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/sources/winui.py",
+          "size": 13293
+        },
+        {
+          "path": "state.json",
+          "sha256": "759196015b5065728f170261c3bd820e201fb7ffefc7f7155cb923dbb0f51dd0",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/state.json",
+          "size": 23509
+        },
+        {
+          "path": "state.py",
+          "sha256": "b3e59f74b66c1751b979c1bc50efab00280999e43231dfb581c790791f087ece",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/state.py",
+          "size": 6555
+        },
+        {
+          "path": "ui/__init__.py",
+          "sha256": "c936e239bef4c7a7e5b624961388989d7dba992b5e162180e15e957598fbf502",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/__init__.py",
+          "size": 1286
+        },
+        {
+          "path": "ui/__pycache__/__init__.cpython-313.pyc",
+          "sha256": "7d7e9b79d7b907f3ba9a362a2a80a9a0c46ce3c2c035c00490250467400d7448",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/__pycache__/__init__.cpython-313.pyc",
+          "size": 2028
+        },
+        {
+          "path": "ui/__pycache__/pair.cpython-313.pyc",
+          "sha256": "b56695ac5af2a8b7dc17387834a748595233886c2ac24a19f2c3783ea3a755cd",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/__pycache__/pair.cpython-313.pyc",
+          "size": 7374
+        },
+        {
+          "path": "ui/__pycache__/panel.cpython-313.pyc",
+          "sha256": "6165b8526e90942256714192af16c18f95b38f638c659c1818416198cdbaf5be",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/__pycache__/panel.cpython-313.pyc",
+          "size": 17853
+        },
+        {
+          "path": "ui/__pycache__/ps_ui.cpython-313.pyc",
+          "sha256": "da2feee1dcee925bee150971e4c564bfec57b838c7333a0cdd6d15f677be4e43",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/__pycache__/ps_ui.cpython-313.pyc",
+          "size": 9734
+        },
+        {
+          "path": "ui/__pycache__/selection.cpython-313.pyc",
+          "sha256": "036c165ce601d6c775488be58faf76ab783734beabfa1b9f22df0ad2e983654b",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/__pycache__/selection.cpython-313.pyc",
+          "size": 2190
+        },
+        {
+          "path": "ui/__pycache__/web_panel.cpython-313.pyc",
+          "sha256": "1771e9c70ad4f152e1ab3aa2f61d44d8ed843fdf7dbd978cd656125505a7ffc1",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/__pycache__/web_panel.cpython-313.pyc",
+          "size": 20425
+        },
+        {
+          "path": "ui/__pycache__/web_server.cpython-313.pyc",
+          "sha256": "8cca94b6f77592f1dd621d48ecbff3aef04feb93ab2cade721291ee9aea037b9",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/__pycache__/web_server.cpython-313.pyc",
+          "size": 12099
+        },
+        {
+          "path": "ui/__pycache__/window.cpython-313.pyc",
+          "sha256": "eef0aa8e9f3355c9fa36561cb1985c73e5eea627bb9d1a32c71d98ff7d7ecfa2",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/__pycache__/window.cpython-313.pyc",
+          "size": 6634
+        },
+        {
+          "path": "ui/pair.py",
+          "sha256": "2848554aad9f04f2d00c3c71ee815fc11da658f3f1099fc612a8334d13d56cca",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/pair.py",
+          "size": 3827
+        },
+        {
+          "path": "ui/panel.py",
+          "sha256": "7e484e1f2a6271f074671ba219a8e084c24d3d7a0ebb80a0d817c0b85a3a971a",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/panel.py",
+          "size": 10187
+        },
+        {
+          "path": "ui/pick.py",
+          "sha256": "1249c142629547eb39fd2ffc40358e191ba0c84e8356e9c8daedfe87ce7a3ba2",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/pick.py",
+          "size": 2590
+        },
+        {
+          "path": "ui/ps_ui.py",
+          "sha256": "eff1db282108c38702e223aafd0cd253fb2e9ec488240274ba9ffaee492ea206",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/ps_ui.py",
+          "size": 5538
+        },
+        {
+          "path": "ui/selection.py",
+          "sha256": "08cf553bae456ba0ad76775923e63ac99c842e60c3dc2803de86cf2f08c407c3",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/selection.py",
+          "size": 1162
+        },
+        {
+          "path": "ui/settings.py",
+          "sha256": "d0f4bddb6d5d2eaf7b295b945c45147b46ccf7575bcc56ef785b9e5d26a850f9",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/settings.py",
+          "size": 7790
+        },
+        {
+          "path": "ui/web_panel.py",
+          "sha256": "b0904f74afe77dc15a21a5adb026f33ac03fa4c073b5a878de5f7f9917d0db8e",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/web_panel.py",
+          "size": 14596
+        },
+        {
+          "path": "ui/web_server.py",
+          "sha256": "e5513f8b93f06e3975887b924cb32c1e15aad0a7f04fd380e3c7d593e0a897fe",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/web_server.py",
+          "size": 7798
+        },
+        {
+          "path": "ui/web_settings.py",
+          "sha256": "3c9963e6180dfb644fc95b8f29e1b476a89172da90c452675067dba37b9743b5",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/web_settings.py",
+          "size": 12391
+        },
+        {
+          "path": "ui/window.py",
+          "sha256": "84b71c7dbf26d3d69ce21f51b6a69d8bd27f2a17e580910991c82ff1c6c1b96f",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-FONT-SNIFF__helloooooseff/ui/window.py",
+          "size": 5691
+        }
+      ],
+      "dir": "plugins/FM-FONT-SNIFF__helloooooseff",
+      "size": 642164
     }
   ]
 }
