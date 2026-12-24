@@ -1,0 +1,87 @@
+{
+  "interpreter": "python",
+  "hooks": [
+    "init",
+    "context-menu",
+    "settings"
+  ],
+  "menus": [
+    {
+      "title": "用指定软件打开…",
+      "on": "family"
+    },
+    {
+      "title": "选择要用的软件…",
+      "on": "plugin"
+    }
+  ],
+  "settings": {
+    "title": "用指定软件打开 · 设置",
+    "hook": "settings"
+  },
+  "requirements": {
+    "runtime": "Python 3.10+",
+    "system": [
+      "Windows 10 / 11",
+      "Windows PowerShell 5.1",
+      "FontManager 1.4.3+"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "note": "只用 Python 标准库，不带第三方依赖、不自带解释器。探测已安装软件读注册表（App Paths / Uninstall）并批量解析开始菜单快捷方式（PowerShell + WScript.Shell），选 exe 的对话框用 PowerShell + WinForms。字体文件路径来自本地 API 的 GET /fonts/{family}（read:fonts），成功响应做 30 秒短缓存。启动软件用 subprocess，不联网、不改系统字体状态。"
+  },
+  "id": "FM-OPEN-WITH",
+  "name": "用指定软件打开字体文件",
+  "brief": "右键任意字族，用你指定的软件（字体查看器 / 编辑器…）打开这个字体文件。自动探测本机已安装的软件，也可手动加 exe，最多 15 个。字族有多个字面（Regular / Bold / Italic…）时可自选字面，只有一个时一键直达；字面清单 30 秒内不重复问主程序。",
+  "detail": "右键任意字族，用你自己指定的软件（字体查看器、字体编辑器、排版软件……）打开这个字体的文件。\n\n用法：右键字族 →「插件 ›」→ 选一个已配置的软件即可（一次只用一个软件打开一次）。设置位置：设置 → 插件 → 本插件右侧齿轮，或插件行右键 →「选择要用的软件…」。设置面板里会自动列出本机已安装的软件（注册表 App Paths / 卸载项 + 开始菜单快捷方式），可多选，也可手动填 exe 路径或点「浏览…」挑，最多保存 15 个；点「保存」后立刻生效。默认还会带一个内置的「Windows 字体查看器」（fontview.exe）。\n\n菜单形态：静态菜单只有「用指定软件打开…」（打开一个选择页，页面上点哪个软件就用哪个打开）和「选择要用的软件…」。若主程序支持运行时动态菜单（插件会发 {\"type\":\"menus\",...} 覆盖菜单），就会直接列出「用 X 打开」的快捷项。\n\n多字面：一个字族有多个字面（Regular / Bold / Italic…）时，选择页会在软件卡片下展开字面列表（默认字面标「默认」，旁边是文件名），点哪个字面就用那个字面的文件打开；只有一个字面时仍一键直达。默认字面优先 Regular。\n\n提速：对主程序 GET /fonts/{family} 的成功响应做 30 秒短缓存（只缓存 /fonts/，错误不缓存；FM_OPEN_WITH_NO_CACHE=1 可关），/api/faces 与 /api/launch 共用一份字族详情。FontForge 打开慢、先弹 Warnings / Error 框是它自身加载字体的行为。\n\n权限只要 read:fonts：读字族详情拿到字体文件路径。不联网、不改字体库、不启停字体、不用第三方库。仅支持 Windows（启动软件用的是 Windows 路径与 subprocess）。PS / AI 这类把字体当文档的软件打不开 .ttf 是软件本身不支持，请把字体编辑器 / 查看器配进来。",
+  "author": "helloooooseff",
+  "version": "1.1.0",
+  "entry": "main.py",
+  "apiLevel": 1,
+  "permissions": [
+    "read:fonts"
+  ],
+  "runtime": null,
+  "lang": "zh-CN",
+  "official": false,
+  "uploadedAt": "2026-12-24T10:59:07Z",
+  "files": [
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "__pycache__/apps.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/config.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/launcher.cpython-313.pyc"
+    },
+    {
+      "path": "__pycache__/panel.cpython-313.pyc"
+    },
+    {
+      "path": "apps.py"
+    },
+    {
+      "path": "config.json"
+    },
+    {
+      "path": "config.py"
+    },
+    {
+      "path": "launcher.py"
+    },
+    {
+      "path": "main.py"
+    },
+    {
+      "path": "panel.py"
+    },
+    {
+      "path": "plugin.json"
+    }
+  ]
+}
