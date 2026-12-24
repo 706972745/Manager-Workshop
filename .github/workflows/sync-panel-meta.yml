@@ -1,25 +1,30 @@
-name: Sync panel-fm-meta to release
+name: Sync panel meta (fm / am) to release
 
 # 主程序读面板元数据的地址是 **release 资产**，不是仓库里的 raw：
 #   https://github.com/706972745/Manager-Workshop/releases/download/v1/panel-fm-meta.json
+#   https://github.com/706972745/Manager-Workshop/releases/download/v1/panel-am-meta.json
 # 原因是 raw 前面有 CDN（max-age=300，加查询参数绕不过），发布当天会出现
 # 「新 zip 配旧 meta」→ sha256 硬门槛直接拒装（方案 §5.1）。
 #
-# 面板按软件分开命名（`panel-fm.zip` / `panel-fm-meta.json`），
-# AssetManager 将来加 `panel-am.*`，两者互不覆盖。
+# 面板按软件分开命名（`panel-<app>.zip` / `panel-<app>-meta.json`，app = fm / am），
+# 两者互不覆盖。资产不会自己从仓库长出来：改了仓库根的 `panel-<app>-meta.json`
+# 必须同步成 v1 的资产，否则那个地址是 404，用户点「下载插件中心面板」直接失败。
 #
-# 但资产不会自己从仓库长出来：改了仓库根的 panel-fm-meta.json 必须同步成 v1 的资产，
-# 否则那个地址是 404，用户点「下载插件中心面板」直接失败（2026-11-15 实测踩到）。
-# 这个 workflow 就是补这条链路：push 改 panel-fm-meta.json → 自动 --clobber 上传。
+# 本 workflow 的闭环（2026-12-24 起同时管 fm 与 am）：
+#   1. 仓库里带 `panel-<app>.zip`（目前是 AM 面板产物）→ 先校验它和 meta 的 sha256 配套，
+#      再 `--clobber` 上传 zip；FM 的 zip 不入库，只在 release 里（历史惯例）。
+#   2. 从 release v1 下载 `panel-<app>.zip` 现算 sha256 复核（防止上传损坏 / 漏传）：
+#      meta 说 A、release 里 zip 是 B → 直接红，宁可 CI 红也不发不配套的 meta。
+#   3. 校验通过才 `--clobber` 上传 `panel-<app>-meta.json`。
 #
-# ⚠️ 顺序不能反：**先**把 panel-fm.zip 传到 release v1，**再**改并推 panel-fm-meta.json。
-# 反过来（或 release 里还没有 panel-fm.zip）时，下面的 sha256 校验会失败 ——
-# 这是预期行为：宁可 CI 红，也不要发一份「meta 与 zip 不配套」的面板出去。
+# ⚠️ 顺序不能反：**先**保证 zip 在 v1（且 sha 与 meta 一致），**再**让 meta 落到 v1。
 on:
   push:
     branches: [main]
     paths:
       - "panel-fm-meta.json"
+      - "panel-am-meta.json"
+      - "panel-am.zip"
       # 改这个 workflow 本身也要能跑一次（首次补资产就是靠这条触发的）
       - ".github/workflows/sync-panel-meta.yml"
   workflow_dispatch:
@@ -33,23 +38,44 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 校验 meta 与 zip 资产是否配套
+      - name: 校验并同步面板资产（fm / am）
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
         run: |
           set -euo pipefail
-          want=$(python3 -c "import json;print(json.load(open('panel-fm-meta.json'))['sha256'])")
-          echo "仓库里的 panel-fm-meta sha256: $want"
-          # 拉 zip 资产算 sha：meta 说 A、zip 是 B 的话，用户装的时候会被硬门槛拒掉
-          gh release download v1 --pattern 'panel-fm.zip' --dir /tmp/rel --clobber
-          got=$(sha256sum /tmp/rel/panel-fm.zip | cut -d' ' -f1)
-          echo "release 里 zip 的实际 sha256: $got"
-          if [ "$want" != "$got" ]; then
-            echo "::error::panel-fm-meta.json 的 sha256 与 release v1 的 panel-fm.zip 不一致 —— 上传了也装不上。先把 zip 重新发到 v1（没有就先传 zip），再改 panel-fm-meta.json。"
-            exit 1
-          fi
+          for app in fm am; do
+            meta="panel-${app}-meta.json"
+            zip="panel-${app}.zip"
+            if [ ! -f "$meta" ]; then
+              echo "[$app] 仓库里没有 $meta，跳过"
+              continue
+            fi
+            want=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1],encoding='utf-8'))['sha256'])" "$meta")
+            echo "[$app] $meta 声明 sha256: $want"
 
-      - name: 上传为 release v1 资产
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload v1 panel-fm-meta.json --clobber
+            # ① 仓库自带 zip（AM 面板产物）：先自检配套，再把 zip 推到 release v1
+            if [ -f "$zip" ]; then
+              local_sha=$(sha256sum "$zip" | cut -d' ' -f1)
+              if [ "$want" != "$local_sha" ]; then
+                echo "::error::仓库里的 $zip（sha256 $local_sha）与 $meta 声明（$want）不一致，拒绝上传。"
+                exit 1
+              fi
+              gh release upload v1 "$zip" --clobber
+              echo "[$app] 已把仓库里的 $zip 上传到 release v1"
+            fi
+
+            # ② 从 release 拉回实际资产复核（FM 的 zip 只在 release 里；AM 也复核上传结果）
+            tmp=$(mktemp -d)
+            gh release download v1 --pattern "$zip" --dir "$tmp" --clobber
+            got=$(sha256sum "$tmp/$zip" | cut -d' ' -f1)
+            echo "[$app] release v1 里 $zip 实际 sha256: $got"
+            if [ "$want" != "$got" ]; then
+              echo "::error::$meta 的 sha256 与 release v1 的 $zip 不一致 —— 先把 zip 重新发到 v1（且与 meta 配套），再推 meta。"
+              exit 1
+            fi
+
+            # ③ meta 最后上传
+            gh release upload v1 "$meta" --clobber
+            echo "[$app] 已上传 $meta（zip 与 meta sha256 一致）"
+          done

@@ -39,7 +39,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from app_prefixes import (  # noqa: E402  前缀表只此一份，聚合脚本也 import 它
-    MAX_ID_LEN, is_valid_id, prefixes_hint,
+    MAX_ID_LEN, is_valid_id, prefix_of, prefixes_hint,
 )
 
 # ── 常量（改这里 = 改 registry 规则）────────────────────────────────────
@@ -61,10 +61,13 @@ MAX_DETAIL = 1000
 # 按**字符数**（Python str 天然如此），中文/emoji 一个字算一个。
 MAX_NAME = 25
 
-# 与主程序 `src-tauri/src/api.rs` 的 `PERMS` **必须一致**。
+# 权限白名单按软件分开 —— 两个客户端各有自己的一张 PERMS 表，不能混用：
+#   FM（FontManager）  ↔ FontManager `src-tauri/src/api.rs` 的 PERMS（27 项）
+#   AM（AssetManager） ↔ AssetManager `src-tauri/src/perms.rs` 的 PERMS（19 项，定稿）
 # 两边不同步的后果：这里放过的权限名运行时会被 sanitize_plugin_perms 丢掉，
-# 面板上写着「能改字体」实际签发出来没有 —— 用户看到的权限是假的。
-PERMS = {
+# 面板上写着「能改评分」实际签发出来没有 —— 用户看到的权限是假的。
+# 选表规则：按 `id` 前缀（`prefix_of`）取对应集合，见 validate_one 权限段。
+PERMS_FM = {
     # ── 字体与整理（1.9.x）──
     "read:fonts",
     "write:fonts",
@@ -92,6 +95,35 @@ PERMS = {
     "read:update",
     "write:update",
     "open:external",
+}
+
+PERMS_AM = {
+    # ── AssetManager 插件权限定稿（19 项；与 `src-tauri/src/perms.rs` 一致）──
+    "read:assets",
+    "write:curation",
+    "read:shelves",
+    "write:shelves",
+    "read:library",
+    "write:library",
+    "read:trash",
+    "write:trash",
+    "export",
+    "import",
+    "read:settings",
+    "write:settings",
+    "read:plugins",
+    "write:plugins",
+    "read:runtimes",
+    "write:runtimes",
+    "read:update",
+    "write:update",
+    "open:external",
+}
+
+# 前缀 → 允许的权限集。加软件 / 改权限表时只改这里与 app_prefixes.APP_PREFIXES。
+PERMS_BY_PREFIX = {
+    "FM": PERMS_FM,
+    "AM": PERMS_AM,
 }
 
 # 随包文件的类型规则：**拒绝名单**（2026-11-30 起；此前是逐个后缀的白名单）。
@@ -300,19 +332,22 @@ def validate_one(root: Path, pdir: Path, rep: Report) -> None:
     if total > MAX_PLUGIN_BYTES:
         rep.err(where, f"整包 {total} 字节，超过 {MAX_PLUGIN_BYTES}（20MB）")
 
-    # ── 7. 权限 ──
+    # ── 7. 权限（按 id 前缀取对应软件的 PERMS 表；未知前缀前面已报 id 不合法）──
     perms = m["permissions"]
     if not isinstance(perms, list) or not all(isinstance(p, str) for p in perms):
         rep.err(where, "permissions 必须是字符串数组")
     else:
-        bad = [p for p in perms if p not in PERMS]
-        if bad:
-            rep.err(
-                where,
-                "权限名不在白名单里："
-                + ", ".join(bad)
-                + "（可用：" + ", ".join(sorted(PERMS)) + "）",
-            )
+        prefix = prefix_of(pid) if isinstance(pid, str) else None
+        allowed = PERMS_BY_PREFIX.get(prefix or "", set())
+        if prefix is not None:
+            bad = [p for p in perms if p not in allowed]
+            if bad:
+                rep.err(
+                    where,
+                    "权限名不在白名单里："
+                    + ", ".join(bad)
+                    + "（" + prefix + " 可用：" + ", ".join(sorted(allowed)) + "）",
+                )
         if len(set(perms)) != len(perms):
             rep.warn(where, "permissions 有重复项")
 

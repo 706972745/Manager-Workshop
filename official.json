@@ -68,5 +68,18 @@
     "lang": "zh-CN",
     "download": "https://github.com/706972745/Manager-Plugin/releases/download/v1/FM-DEMO-HELLO.zip",
     "size": 4268
+  },
+  {
+    "id": "AM-MD-EDITOR",
+    "name": "文本查看与编辑",
+    "brief": "素材右键查看 / 编辑各类文本文件，Markdown 带渲染预览，原编码保存。",
+    "detail": "AssetManager 官方插件。素材右键 →「插件 › 查看 / 编辑文本」打开应用内文本面板：源码编辑 + Markdown 渲染预览，支持 .md/.txt/.json 等各类文本文件；Ctrl+S 原子写回原文件并保留原编码与换行风格；可切换只读；不调用本地 API（permissions 为空）。",
+    "author": "official",
+    "official": true,
+    "version": "1.0.0",
+    "runtime": "python",
+    "lang": "zh-CN",
+    "download": "https://github.com/706972745/Manager-Plugin/releases/download/v1/AM-MD-EDITOR.zip",
+    "size": 26337
   }
 ]

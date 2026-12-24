@@ -47,9 +47,11 @@ def run_aggregate(root: Path, *extra: str) -> tuple[int, str, str]:
 
 
 def copy_repo(dst: Path) -> Path:
+    # 只忽略 .git：registry 里**有被清单登记并提交的 __pycache__/*.pyc**
+    # （FM-EXP-ZIP / FM-FONT-SNIFF），忽略它们会让「当前仓库应当通过」的正例必红。
     shutil.copytree(
         REPO, dst,
-        ignore=shutil.ignore_patterns(".git", "__pycache__"),
+        ignore=shutil.ignore_patterns(".git"),
         dirs_exist_ok=True,
     )
     return dst
@@ -209,6 +211,44 @@ def _(root: Path) -> None:
 @case("缺 entry 字段", "清单缺字段")
 def _(root: Path) -> None:
     patch_manifest(root, lambda m: m.pop("entry"))
+
+
+def add_test_plugin(root: Path, pid: str, author: str, permissions: list[str]) -> Path:
+    """在临时副本里造一个最小合法插件目录（校验用；不依赖磁盘上已有样例）。"""
+    d = root / "plugins" / f"{pid}__{author}"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "main.py").write_text("print(1)\n", encoding="utf-8")
+    m = {
+        "id": pid,
+        "name": "测试插件",
+        "brief": "自测夹具",
+        "detail": "selftest 临时目录",
+        "author": author,
+        "version": "1.0.0",
+        "entry": "main.py",
+        "apiLevel": 1,
+        "permissions": permissions,
+        "runtime": None,
+        "lang": "zh-CN",
+        "files": [{"path": "plugin.json"}, {"path": "main.py"}],
+    }
+    (d / "plugin.json").write_text(json.dumps(m, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return d
+
+
+@pass_case("AM 插件使用 AM 专属权限（read:assets / write:curation / read:shelves / write:shelves）")
+def _(root: Path) -> None:
+    add_test_plugin(root, "AM-TEST-ONE", "alice", ["read:assets", "write:curation", "read:shelves", "write:shelves", "read:library"])
+
+
+@case("FM 插件使用 AM 专属权限 read:assets", "权限名不在白名单里")
+def _(root: Path) -> None:
+    add_test_plugin(root, "FM-TEST-TWO", "alice", ["read:fonts", "read:assets"])
+
+
+@case("AM 插件使用 FM 专属权限 write:fonts", "权限名不在白名单里")
+def _(root: Path) -> None:
+    add_test_plugin(root, "AM-TEST-THREE", "alice", ["read:assets", "write:fonts"])
 
 
 def author_cases() -> list[tuple[str, bool, str]]:
@@ -380,6 +420,25 @@ def main() -> int:
             else:
                 aggregate_ok += 1
                 print(f"ok  聚合：--check 幂等（{o1.strip()}）")
+
+    # ── AM 官方区条目必须进 by-app/am.json，且不进 by-app/fm.json ──
+    with tempfile.TemporaryDirectory() as tmp:
+        root = copy_repo(Path(tmp) / "repo")
+        try:
+            write_index(root)
+            am = json.loads((root / "by-app/am.json").read_text(encoding="utf-8"))
+            fm = json.loads((root / "by-app/fm.json").read_text(encoding="utf-8"))
+        except (RuntimeError, OSError, json.JSONDecodeError) as e:
+            failures.append(f"AM 切片：{e}")
+        else:
+            am_ids = [e["id"] for e in am.get("official", [])] + [e["id"] for e in am.get("plugins", [])]
+            fm_ids = [e["id"] for e in fm.get("official", [])] + [e["id"] for e in fm.get("plugins", [])]
+            if "AM-MD-EDITOR" not in am_ids:
+                failures.append("AM 切片：by-app/am.json 缺 AM-MD-EDITOR 官方条目")
+            elif any(i.startswith("AM-") for i in fm_ids):
+                failures.append("AM 切片：AM 条目混进了 by-app/fm.json")
+            else:
+                print("ok  切片：AM-MD-EDITOR 只在 by-app/am.json")
 
     if failures:
         print("\n自测失败：", file=sys.stderr)
