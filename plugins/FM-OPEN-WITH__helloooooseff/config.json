@@ -1,0 +1,12 @@
+{
+  "apps": [
+    {
+      "name": "CorelDRAW",
+      "exe": "C:\\Windows\\Installer\\{21D251A6-5B55-4D06-A16C-70A9F1E31DAD}\\NewShortcut1_68427AB8B2C044C58AA777A4C3F75634.exe"
+    },
+    {
+      "name": "FontForge version 20",
+      "exe": "D:\\FontForge\\run_fontforge.exe"
+    }
+  ]
+}
