@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T01:22:37Z",
+  "generatedAt": "2026-12-25T01:53:50Z",
   "official": [
     {
       "id": "FM-FONT-SYNC",
@@ -916,6 +916,131 @@
       ],
       "dir": "plugins/FM-FONT-SNIFF__helloooooseff",
       "size": 642164
+    },
+    {
+      "id": "FM-OPEN-WITH",
+      "name": "用指定软件打开字体文件",
+      "brief": "右键任意字族，用你指定的软件（字体查看器 / 编辑器…）打开这个字体文件。自动探测本机已安装的软件，也可手动加 exe，最多 15 个。字族有多个字面（Regular / Bold / Italic…）时可自选字面，只有一个时一键直达；字面清单 30 秒内不重复问主程序。",
+      "detail": "右键任意字族，用你自己指定的软件（字体查看器、字体编辑器、排版软件……）打开这个字体的文件。\n\n用法：右键字族 →「插件 ›」→ 选一个已配置的软件即可（一次只用一个软件打开一次）。设置位置：设置 → 插件 → 本插件右侧齿轮，或插件行右键 →「选择要用的软件…」。设置面板里会自动列出本机已安装的软件（注册表 App Paths / 卸载项 + 开始菜单快捷方式），可多选，也可手动填 exe 路径或点「浏览…」挑，最多保存 15 个；点「保存」后立刻生效。默认还会带一个内置的「Windows 字体查看器」（fontview.exe）。\n\n菜单形态：静态菜单只有「用指定软件打开…」（打开一个选择页，页面上点哪个软件就用哪个打开）和「选择要用的软件…」。若主程序支持运行时动态菜单（插件会发 {\"type\":\"menus\",...} 覆盖菜单），就会直接列出「用 X 打开」的快捷项。\n\n多字面：一个字族有多个字面（Regular / Bold / Italic…）时，选择页会在软件卡片下展开字面列表（默认字面标「默认」，旁边是文件名），点哪个字面就用那个字面的文件打开；只有一个字面时仍一键直达。默认字面优先 Regular。\n\n提速：对主程序 GET /fonts/{family} 的成功响应做 30 秒短缓存（只缓存 /fonts/，错误不缓存；FM_OPEN_WITH_NO_CACHE=1 可关），/api/faces 与 /api/launch 共用一份字族详情。FontForge 打开慢、先弹 Warnings / Error 框是它自身加载字体的行为。\n\n权限只要 read:fonts：读字族详情拿到字体文件路径。不联网、不改字体库、不启停字体、不用第三方库。仅支持 Windows（启动软件用的是 Windows 路径与 subprocess）。PS / AI 这类把字体当文档的软件打不开 .ttf 是软件本身不支持，请把字体编辑器 / 查看器配进来。",
+      "author": "helloooooseff",
+      "version": "1.1.0",
+      "permissions": [
+        "read:fonts"
+      ],
+      "runtime": null,
+      "minAppVersion": null,
+      "lang": "zh-CN",
+      "entry": "main.py",
+      "apiLevel": 1,
+      "hooks": [
+        "init",
+        "context-menu",
+        "settings"
+      ],
+      "menus": [
+        {
+          "title": "用指定软件打开…",
+          "on": "family"
+        },
+        {
+          "title": "选择要用的软件…",
+          "on": "plugin"
+        }
+      ],
+      "settings": {
+        "title": "用指定软件打开 · 设置",
+        "hook": "settings"
+      },
+      "requirements": {
+        "runtime": "Python 3.10+",
+        "system": [
+          "Windows 10 / 11",
+          "Windows PowerShell 5.1",
+          "FontManager 1.4.3+"
+        ],
+        "platforms": [
+          "Windows"
+        ],
+        "note": "只用 Python 标准库，不带第三方依赖、不自带解释器。探测已安装软件读注册表（App Paths / Uninstall）并批量解析开始菜单快捷方式（PowerShell + WScript.Shell），选 exe 的对话框用 PowerShell + WinForms。字体文件路径来自本地 API 的 GET /fonts/{family}（read:fonts），成功响应做 30 秒短缓存。启动软件用 subprocess，不联网、不改系统字体状态。"
+      },
+      "official": false,
+      "uploadedAt": "2026-12-24T10:59:07Z",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "cc7d7d11ea0cd317036344700776b91f28c1d730f673b8728e7a8f538e0c30b4",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/README.md",
+          "size": 16809
+        },
+        {
+          "path": "__pycache__/apps.cpython-313.pyc",
+          "sha256": "f26ecfc0c3b65e941a15e881d6d3da990d093db24e15f809b10a6c509cef26e1",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/__pycache__/apps.cpython-313.pyc",
+          "size": 21390
+        },
+        {
+          "path": "__pycache__/config.cpython-313.pyc",
+          "sha256": "05278e6e41a0122307fc3c5775ca13ff3a01f3deb903c072f8d6d0a00187dea5",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/__pycache__/config.cpython-313.pyc",
+          "size": 7783
+        },
+        {
+          "path": "__pycache__/launcher.cpython-313.pyc",
+          "sha256": "0fcb4b4c2edeaa074fe30819c59e028c92f0132afd9c1e1860bb89cdea9c6aa6",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/__pycache__/launcher.cpython-313.pyc",
+          "size": 11179
+        },
+        {
+          "path": "__pycache__/panel.cpython-313.pyc",
+          "sha256": "626fc6c3d6df75bbc879889a1420fe95c768f344ae2353fd4d6a78422d434ae0",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/__pycache__/panel.cpython-313.pyc",
+          "size": 51337
+        },
+        {
+          "path": "apps.py",
+          "sha256": "4c51f13fd6bb67919fec9d8a20fcc0e9d69a0fbed0a2d94203ba6afe77f41ff4",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/apps.py",
+          "size": 15330
+        },
+        {
+          "path": "config.json",
+          "sha256": "e2c1b21bf0dfbe9e6db6422f5ca9aca86d6dbea850f0576905275527a8b45453",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/config.json",
+          "size": 299
+        },
+        {
+          "path": "config.py",
+          "sha256": "ba4de939d49c852947dcebc9a081a43ebc1d51f9223db92253644fb59f73e49e",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/config.py",
+          "size": 5550
+        },
+        {
+          "path": "launcher.py",
+          "sha256": "ddcd8872b3136f857f071b17584cabb39cbc6b644060eeea467de44aa7f9133e",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/launcher.py",
+          "size": 8922
+        },
+        {
+          "path": "main.py",
+          "sha256": "4b1ce79302c3e19aa93e30b713649dc70c46f626f0ced85ba1831d5690a8192c",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/main.py",
+          "size": 17201
+        },
+        {
+          "path": "panel.py",
+          "sha256": "02c2dc7d921015a020b9ff22d35d826c5584a94c21a2bcad25659e816003d448",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/panel.py",
+          "size": 43843
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "ea8cdbcf51a17e0fb7e026d5113fc9c6367e5c37be3149a59e40584c34211d28",
+          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/FM-OPEN-WITH__helloooooseff/plugin.json",
+          "size": 4231
+        }
+      ],
+      "dir": "plugins/FM-OPEN-WITH__helloooooseff",
+      "size": 203874
     }
   ]
 }
