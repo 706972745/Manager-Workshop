@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T02:23:05Z",
+  "generatedAt": "2026-12-28T02:27:52Z",
   "official": [
     {
       "id": "AM-MD-EDITOR",
@@ -16,47 +16,5 @@
       "size": 26337
     }
   ],
-  "plugins": [
-    {
-      "id": "AM-QA-SMOKE",
-      "name": "QA 冒烟测试",
-      "brief": "QA 冒烟测试插件：验证真实上传 PR 与下架流程后即删除",
-      "detail": "AssetManager 插件中心「真实上传 PR / 登录态下架」端到端实机 QA 用的临时插件。验证完成后会通过面板下架流程删除，不会留在插件库。",
-      "author": "706972745",
-      "version": "1.0.0",
-      "permissions": [],
-      "runtime": "python",
-      "minAppVersion": null,
-      "lang": "zh-CN",
-      "entry": "main.py",
-      "apiLevel": 1,
-      "hooks": [
-        "init"
-      ],
-      "menus": [
-        {
-          "title": "QA 冒烟",
-          "on": "plugin"
-        }
-      ],
-      "official": false,
-      "uploadedAt": "2026-12-28T02:40:00Z",
-      "files": [
-        {
-          "path": "main.py",
-          "sha256": "341da12020f39a2ced10ea783d23ca4da65e1fbdefb62be597a052aa3830923f",
-          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/AM-QA-SMOKE__706972745/main.py",
-          "size": 311
-        },
-        {
-          "path": "plugin.json",
-          "sha256": "5380bedaa0fab81dba1cae681d76cd07f6bdd6e079fe78813303b941e56446a4",
-          "url": "https://raw.githubusercontent.com/706972745/Manager-Workshop/main/plugins/AM-QA-SMOKE__706972745/plugin.json",
-          "size": 778
-        }
-      ],
-      "dir": "plugins/AM-QA-SMOKE__706972745",
-      "size": 1089
-    }
-  ]
+  "plugins": []
 }
