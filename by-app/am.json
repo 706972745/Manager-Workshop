@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T02:27:52Z",
+  "generatedAt": "2026-12-29T01:46:45Z",
   "official": [
     {
       "id": "AM-MD-EDITOR",
       "name": "文本查看与编辑",
-      "brief": "素材右键查看 / 编辑各类文本文件，Markdown 带渲染预览，原编码保存。",
-      "detail": "AssetManager 官方插件。素材右键 →「插件 › 查看 / 编辑文本」打开应用内文本面板：源码编辑 + Markdown 渲染预览，支持 .md/.txt/.json 等各类文本文件；Ctrl+S 原子写回原文件并保留原编码与换行风格；可切换只读；不调用本地 API（permissions 为空）。",
+      "brief": "双击在查看窗口查看 / 编辑文本，Markdown 带渲染预览，原编码保存。",
+      "detail": "AssetManager 官方插件（需 AssetManager 0.8.6+ 才支持双击查看窗口内嵌；旧版仍可用右键打开独立面板）。双击文本素材或在素材右键 →「插件 › 查看 / 编辑文本」通过宿主 hook open 在应用内查看窗口打开文本面板：源码编辑 + Markdown 渲染预览，支持 .md/.txt/.json 等 99 个文本扩展名；Ctrl+S 原子写回原文件并保留原编码与换行风格；可切换只读；不调用本地 API（permissions 为空）。",
       "author": "official",
       "official": true,
-      "version": "1.0.0",
+      "version": "1.1.0",
       "runtime": "python",
       "lang": "zh-CN",
       "download": "https://github.com/706972745/Manager-Plugin/releases/download/v1/AM-MD-EDITOR.zip",
-      "size": 26337
+      "size": 27671
     }
   ],
   "plugins": []
