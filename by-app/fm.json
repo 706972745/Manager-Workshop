@@ -1,48 +1,20 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T01:46:45Z",
+  "generatedAt": "2026-12-29T01:58:14Z",
   "official": [
     {
-      "id": "FM-FONT-SYNC",
-      "name": "字体同步",
-      "brief": "把字体库增量同步到你自己的 GitHub 私有仓，多台电脑自动保持一致。",
-      "detail": "按字体族打包增量同步：上传 / 下载 / sha256 校验 / 自动重扫。令牌 DPAPI 加密，多账号隔离。",
+      "id": "FM-DEMO-HELLO",
+      "name": "插件模板",
+      "brief": "官方插件开发模板：最小可运行插件 + 面板示例。",
+      "detail": "复制本插件作为起点开发你自己的 FontManager 插件。",
       "author": "official",
       "official": true,
-      "version": "0.9.5",
-      "runtime": "python",
-      "minAppVersion": "1.9.2",
-      "lang": "zh-CN",
-      "download": "https://github.com/706972745/Manager-Plugin/releases/download/v1/FM-FONT-SYNC.zip",
-      "size": 108520
-    },
-    {
-      "id": "FM-FONT-STAT",
-      "name": "字体统计",
-      "brief": "统计字体库：家族、字重、风格、版权分布，生成图表报告。",
-      "detail": "对当前字体库做全量统计并生成可视化报告。",
-      "author": "official",
-      "official": true,
-      "version": "1.1.2",
-      "runtime": "python",
+      "version": "1.0.1",
+      "runtime": null,
       "minAppVersion": "1.9.0",
       "lang": "zh-CN",
-      "download": "https://github.com/706972745/Manager-Plugin/releases/download/v1/FM-FONT-STAT.zip",
-      "size": 20000035
-    },
-    {
-      "id": "FM-FONT-SPEC",
-      "name": "字样导出",
-      "brief": "把字体导出为字样图 / PDF 样张。",
-      "detail": "选中字体族生成字样图或 PDF 样张，支持批量。",
-      "author": "official",
-      "official": true,
-      "version": "1.2.2",
-      "runtime": "python",
-      "minAppVersion": "1.9.0",
-      "lang": "zh-CN",
-      "download": "https://github.com/706972745/Manager-Plugin/releases/download/v1/FM-FONT-SPEC.zip",
-      "size": 20018319
+      "download": "https://github.com/706972745/Manager-Plugin/releases/download/v1/FM-DEMO-HELLO.zip",
+      "size": 4268
     },
     {
       "id": "FM-FONT-APPLY",
@@ -59,18 +31,46 @@
       "size": 20790
     },
     {
-      "id": "FM-DEMO-HELLO",
-      "name": "插件模板",
-      "brief": "官方插件开发模板：最小可运行插件 + 面板示例。",
-      "detail": "复制本插件作为起点开发你自己的 FontManager 插件。",
+      "id": "FM-FONT-SPEC",
+      "name": "字样导出",
+      "brief": "把字体导出为字样图 / PDF 样张。",
+      "detail": "选中字体族生成字样图或 PDF 样张，支持批量。",
       "author": "official",
       "official": true,
-      "version": "1.0.1",
-      "runtime": null,
+      "version": "1.2.2",
+      "runtime": "python",
       "minAppVersion": "1.9.0",
       "lang": "zh-CN",
-      "download": "https://github.com/706972745/Manager-Plugin/releases/download/v1/FM-DEMO-HELLO.zip",
-      "size": 4268
+      "download": "https://github.com/706972745/Manager-Plugin/releases/download/v1/FM-FONT-SPEC.zip",
+      "size": 20018319
+    },
+    {
+      "id": "FM-FONT-STAT",
+      "name": "字体统计",
+      "brief": "统计字体库：家族、字重、风格、版权分布，生成图表报告。",
+      "detail": "对当前字体库做全量统计并生成可视化报告。",
+      "author": "official",
+      "official": true,
+      "version": "1.1.2",
+      "runtime": "python",
+      "minAppVersion": "1.9.0",
+      "lang": "zh-CN",
+      "download": "https://github.com/706972745/Manager-Plugin/releases/download/v1/FM-FONT-STAT.zip",
+      "size": 20000035
+    },
+    {
+      "id": "FM-FONT-SYNC",
+      "name": "字体同步",
+      "brief": "把字体库增量同步到你自己的 GitHub 私有仓，多台电脑自动保持一致。",
+      "detail": "按字体族打包增量同步：上传 / 下载 / sha256 校验 / 自动重扫。令牌 DPAPI 加密，多账号隔离。",
+      "author": "official",
+      "official": true,
+      "version": "0.9.5",
+      "runtime": "python",
+      "minAppVersion": "1.9.2",
+      "lang": "zh-CN",
+      "download": "https://github.com/706972745/Manager-Plugin/releases/download/v1/FM-FONT-SYNC.zip",
+      "size": 108520
     }
   ],
   "plugins": [
